@@ -221,6 +221,17 @@
       <textarea id="videosIntro" style="min-height:110px"></textarea>
     </div>
     <div class="card">
+      <h2>وصف الأقسام وزر التشغيل الكلي</h2>
+      <label>وصف قسم قوائم التشغيل</label>
+      <textarea id="catSub"></textarea>
+      <label>وصف قسم أحدث الإصدارات</label>
+      <textarea id="latestSub"></textarea>
+      <label>وصف قسم الأكثر مشاهدة</label>
+      <textarea id="popSub"></textarea>
+      <label>نص زر «تشغيل الكل» في القوائم</label>
+      <input type="text" id="playAllTxt" value="تشغيل الكل">
+    </div>
+    <div class="card">
       <h2>شريط المشغّل السفلي</h2>
       <label>نص زر البلوتوث</label>
       <input type="text" id="btLabel" value="تشغيل على سماعة بلوتوث">
@@ -308,6 +319,21 @@
   <!-- ===== SETTINGS ===== -->
   <div class="pane" id="pane-settings">
     <div class="card">
+      <h2>جودة الصور والعرض</h2>
+      <p class="desc">الصف اللي فوق (بطاقات القوائم) بيستخدم صور مباشرة من يوتيوب — الجودة هنا بتغيّر دقتها. صفوف «أحدث» و«الأكثر مشاهدة» فيها مشغّل يوتيوب نفسه، ويوتيوب هو اللي بيختار دقة الصورة حسب عرض البطاقة — كل ما البطاقة أعرض، الصورة أوضح.</p>
+      <label>جودة صور الفيديوهات (بطاقات القوائم + شريط المشغّل + المميز)</label>
+      <select id="thumbQ">
+        <option value="mqdefault">متوسطة — 320×180</option>
+        <option value="hqdefault">عالية — 480×360</option>
+        <option value="sddefault">فائقة — 640×480</option>
+        <option value="maxresdefault" selected>قصوى — 1280×720</option>
+      </select>
+      <p class="hint">لو فيديو قديم ملهوش نسخة قصوى، الصورة بتنزل تلقائياً للجودة العالية — مفيش صور بتتكسر.</p>
+      <label>عرض بطاقات صفوف أحدث / الأكثر مشاهدة: <b style="color:#D9F24F" id="rowWVal">360</b> بكسل</label>
+      <input type="range" id="rowW" min="260" max="420" step="10" value="360">
+      <p class="hint">أوسع = صورة أوضح من يوتيوب، بس بطاقات أقل ظاهرة في الصف.</p>
+    </div>
+    <div class="card">
       <h2>إظهار / إخفاء</h2>
       <div class="toggle-row"><label>أزرار تحميل MP3 تحت كل فيديو<small>لو طفيتها، مفيش زر تحميل هيظهر خالص</small></label><input type="checkbox" id="tMp3" checked></div>
       <div class="toggle-row"><label>صف «أحدث الإصدارات»<small>أول 6 فيديوهات</small></label><input type="checkbox" id="tLatest" checked></div>
@@ -346,6 +372,7 @@ const DEFAULT_COLORS = {"--bg":"#07070C","--bg2":"#0B0B13","--panel":"#12121D","
 const COLOR_LABELS = {"--bg":"خلفية الموقع","--bg2":"خلفية الفوتر","--panel":"خلفية البطاقات","--panel2":"خلفية ثانوية","--ink":"لون النص الرئيسي","--soft":"لون النص العادي","--muted":"لون النص الباهت","--lime":"اللون المميز (ليموني)","--lime-deep":"الليموني الغامق","--lime-ink":"نص على الليموني","--violet":"البنفسجي","--violet2":"البنفسجي الفاتح"};
 
 let rawHTML = "", sha = "", videos = [], cats = [], plMap = {}, colors = {...DEFAULT_COLORS}, mp3Set = new Set(), pendingMp3 = null, pendingMp3Id = null, pendingLogo = null, origChannelUrl = "https://www.youtube.com/@mazazeek";
+let origSubs = {cat: "", latest: "", pop: "", playAll: "تشغيل الكل"};
 
 $("token").value = localStorage.getItem("mz_token") || "";
 $("token").addEventListener("input", e => localStorage.setItem("mz_token", e.target.value));
@@ -357,6 +384,7 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
 }));
 $("vidFilter").addEventListener("input", renderVideos);
 $("nvMp3").addEventListener("change", e => { pendingMp3 = e.target.files[0] || null; });
+$("rowW").addEventListener("input", e => { $("rowWVal").textContent = e.target.value; });
 $("logoFile").addEventListener("change", e => {
   pendingLogo = e.target.files[0] || null;
   if(pendingLogo){ const r = new FileReader(); r.onload = ev => { $("logoPrev").src = ev.target.result; }; r.readAsDataURL(pendingLogo); $("logoState").textContent = "لوجو جديد مختار: " + pendingLogo.name + " — هيتبدل مع النشر."; }
@@ -471,6 +499,15 @@ $("loadBtn").addEventListener("click", async () => {
     const btT = doc.querySelector("#btTip"); if(btT) $("btTip").value = btT.textContent.trim();
     const tEl = doc.querySelector("title"); if(tEl) $("siteTitle").value = tEl.textContent.trim();
     const sub = doc.querySelector(".head-sub"); if(sub){ origChannelUrl = sub.getAttribute("href").split("?")[0]; $("channelUrl").value = origChannelUrl; $("headSub").value = sub.textContent.trim(); }
+    const qm = rawHTML.match(/'https:\/\/i\.ytimg\.com\/vi\/'\+id\+'\/(mqdefault|hqdefault|sddefault|maxresdefault)\.jpg'/);
+    if(qm) $("thumbQ").value = qm[1];
+    const rwm = rawHTML.match(/\.row-grid \.vcard\{flex:0 0 (\d+)px/);
+    if(rwm){ $("rowW").value = rwm[1]; $("rowWVal").textContent = rwm[1]; }
+    const subAfter = (re) => { const h = grabH2(re); if(!h) return ""; const p = h.nextElementSibling; return (p && p.tagName === "P") ? p.textContent.trim() : ""; };
+    origSubs.cat = subAfter(/قوائم التشغيل/); $("catSub").value = origSubs.cat;
+    origSubs.latest = subAfter(/أحدث/); $("latestSub").value = origSubs.latest;
+    origSubs.pop = subAfter(/الأكثر/); $("popSub").value = origSubs.pop;
+    const pa = doc.querySelector(".playall-btn"); if(pa){ origSubs.playAll = pa.textContent.trim(); $("playAllTxt").value = origSubs.playAll; }
     const cc = rawHTML.match(/<style id="mz-custom">([\s\S]*?)<\/style>/);
     $("customCss").value = cc ? cc[1].trim() : "";
     const ab = rawHTML.match(/<style id="mz-admin">([\s\S]*?)<\/style>/);
@@ -777,6 +814,19 @@ $("saveBtn").addEventListener("click", async () => {
       origChannelUrl = newUrl;
     }
     html = html.replace(/(<a class="btn lime small head-sub"[^>]*>)[\s\S]*?(<\/a>)/, "$1" + esc($("headSub").value.trim()) + "$2");
+
+    // thumbnail quality + row width + subtitles + play-all
+    const qv = $("thumbQ").value;
+    html = html.replace(/'https:\/\/i\.ytimg\.com\/vi\/'\+id\+'\/(mqdefault|hqdefault|sddefault|maxresdefault)\.jpg'/g, "'https://i.ytimg.com/vi/'+id+'/" + qv + ".jpg'");
+    html = html.replace(/\.row-grid \.vcard\{flex:0 0 \d+px/, ".row-grid .vcard{flex:0 0 " + $("rowW").value + "px");
+    if(origSubs.playAll && $("playAllTxt").value.trim() && $("playAllTxt").value.trim() !== origSubs.playAll){
+      html = html.split(">" + origSubs.playAll + "</button>").join(">" + esc($("playAllTxt").value.trim()) + "</button>");
+      origSubs.playAll = $("playAllTxt").value.trim();
+    }
+    [["cat", "catSub"], ["latest", "latestSub"], ["pop", "popSub"]].forEach(([k, fid]) => {
+      const nv = $(fid).value.trim();
+      if(origSubs[k] && nv && nv !== origSubs[k]){ html = html.split(origSubs[k]).join(esc(nv)); origSubs[k] = nv; }
+    });
 
     // custom css block
     const css = $("customCss").value.trim();
