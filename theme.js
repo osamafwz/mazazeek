@@ -389,6 +389,106 @@
     }).catch(function () {});
   }
 
+  /* ======================================================================
+     MazStore — وحدة الحفظ (قابلة للتبديل)
+     الواجهة والمعاينة مش بتعرف حاجة عن الطريقة؛ بتكلّم MazStore.save(cfg) وخلاص.
+     المحوّلات: local (الجهاز بس) و github (يكتب site-config.json في الريبو →
+     كل الزوار يشوفوا التغيير بعد ما GitHub Pages يبني).
+     التوكن بيتخزن في localStorage على جهاز المالك بس، وعمره ما بيتحفظ في الريبو.
+     ====================================================================== */
+  var GH = { owner: 'osamafwz', repo: 'mazazeek', path: 'site-config.json', branch: 'main' };
+  var TKEY = 'maz.gh.token';
+
+  function ghToken() { try { return localStorage.getItem(TKEY) || ''; } catch (e) { return ''; } }
+  function ghSetToken(t) { try { t ? localStorage.setItem(TKEY, t) : localStorage.removeItem(TKEY); } catch (e) {} }
+
+  function b64utf8(str) {
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function ghUrl() {
+    return 'https://api.github.com/repos/' + GH.owner + '/' + GH.repo + '/contents/' + GH.path;
+  }
+
+  function ghHeaders(t) {
+    return {
+      'Authorization': 'Bearer ' + t,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    };
+  }
+
+  var MazStore = {
+    GH: GH,
+    token: ghToken,
+    setToken: ghSetToken,
+    mode: function () { return ghToken() ? 'github' : 'local'; },
+
+    /* هل التوكن شغال وله صلاحية كتابة على الريبو؟ */
+    check: function () {
+      var t = ghToken();
+      if (!t) return Promise.resolve({ ok: false, why: 'nokey' });
+      return fetch('https://api.github.com/repos/' + GH.owner + '/' + GH.repo, { headers: ghHeaders(t) })
+        .then(function (r) {
+          if (r.status === 401) return { ok: false, why: 'badkey' };
+          if (r.status === 404) return { ok: false, why: 'norepo' };
+          if (!r.ok) return { ok: false, why: 'http' + r.status };
+          return r.json().then(function (j) {
+            var can = !!(j.permissions && j.permissions.push);
+            return { ok: can, why: can ? 'ok' : 'nopush', repo: j.full_name };
+          });
+        })
+        .catch(function () { return { ok: false, why: 'offline' }; });
+    },
+
+    /* آخر نسخة محفوظة على السيرفر */
+    pull: function () {
+      var t = ghToken();
+      var h = t ? ghHeaders(t) : { 'Accept': 'application/vnd.github+json' };
+      return fetch(ghUrl() + '?ref=' + GH.branch + '&t=' + Date.now(), { headers: h, cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j || !j.content) return null;
+          var raw = atob(j.content.replace(/\s/g, ''));
+          var bytes = new Uint8Array(raw.length);
+          for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+          var cfg = JSON.parse(new TextDecoder().decode(bytes));
+          return { config: cfg.config || cfg, sha: j.sha, commit: (j.html_url || '') };
+        })
+        .catch(function () { return null; });
+    },
+
+    /* الحفظ: محلي دايمًا + على السيرفر لو فيه توكن */
+    save: function (cfg) {
+      var payload = { v: 1, savedAt: new Date().toISOString(), config: cfg };
+      if (!ghToken()) {
+        return Promise.resolve({ ok: true, mode: 'local', message: 'اتحفظ على الجهاز ده بس' });
+      }
+      var t = ghToken();
+      var body = { message: 'config: save from control page', content: b64utf8(JSON.stringify(payload, null, 2)), branch: GH.branch };
+      return fetch(ghUrl() + '?ref=' + GH.branch, { headers: ghHeaders(t), cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (j && j.sha) body.sha = j.sha;
+          return fetch(ghUrl(), { method: 'PUT', headers: ghHeaders(t), body: JSON.stringify(body) });
+        })
+        .then(function (r) {
+          if (!r.ok) return r.json().then(function (e) { return { ok: false, mode: 'github', message: (e && e.message) || ('HTTP ' + r.status) }; });
+          return r.json().then(function (j) {
+            var sha = (j.commit && j.commit.sha) || '';
+            try { localStorage.setItem('maz.gh.last', JSON.stringify({ sha: sha, at: Date.now() })); } catch (e) {}
+            return { ok: true, mode: 'github', sha: sha, message: 'اتحفظ على السيرفر' };
+          });
+        })
+        .catch(function () { return { ok: false, mode: 'github', message: 'الشبكة قطع — اتحفظ على الجهاز بس' }; });
+    },
+
+    last: function () { try { return JSON.parse(localStorage.getItem('maz.gh.last') || 'null'); } catch (e) { return null; } }
+  };
+  window.MazStore = MazStore;
+
   /* رابط صغير للوحة التحكم — بيظهر على جهاز المالك بس، الزوار مايشوفوهوش */
   function ownerLink() {
     try {
