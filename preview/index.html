@@ -134,7 +134,32 @@ button{font-family:inherit}
 .hero .k{font-size:10px;font-weight:700;letter-spacing:.36em;color:var(--c6)}
 .hero .s{margin-top:9px;font-size:25px;font-weight:800;line-height:1.4;background:linear-gradient(180deg,#D7E2E1 15%,#7B979F 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .r{width:56px;height:2px;margin:13px auto 0;border-radius:2px;background:linear-gradient(90deg,rgba(45,95,134,0),var(--c5),rgba(45,95,134,0))}
-@media (min-width:760px){body{max-width:760px;margin-inline:auto;border-inline:1px solid var(--hair)}}
+/* ---------- desktop: same page, wide layout ---------- */
+@media (min-width:900px){
+  body{max-width:none;border:0;height:auto;min-height:100%;display:block;overflow:auto}
+  .top{position:sticky;top:0;z-index:20;box-shadow:0 1px 0 var(--hair)}
+  .brand{max-width:1240px;margin:0 auto;height:56px;padding:0 22px}
+  .brand img{width:34px;height:34px}
+  .brand .nm{font-size:19px}
+  .brand .lt{font-size:10px}
+  .stage{background:var(--c1)}
+  .playerbox{width:min(100%,calc(52vh * 16 / 9));margin:0 auto}
+  .hint,.nowbar{max-width:min(100%,calc(52vh * 16 / 9));margin-inline:auto}
+  .nowbar{padding:8px 6px}
+  .nowtxt .ttl{font-size:13.5px}
+  .feed{overflow:visible;max-width:1240px;margin:0 auto;padding:0 22px}
+  .hero{padding:34px 0 20px}
+  .hero .s{font-size:36px}
+  .searchwrap{height:46px;margin:2px 0 0}
+  .feedhead{padding:22px 0 8px}
+  .cat{padding-top:18px}
+  .cathead{padding:0 0 12px}
+  .cathead h2{font-size:17px}
+  .rail{padding:0 0 18px;gap:14px}
+  .card,.cthumb{width:200px}
+  .ctitle{font-size:13px}
+  .foot{padding:36px 0 54px}
+}
 </style>
 </head>
 <body>
@@ -406,7 +431,7 @@ button{font-family:inherit}
     curId=null; queue=[]; qi=-1; clearTimeout(nextTimer);
     hideDownload(); hideHint(true); markActive('');
     nowTtl.textContent=''; nowLbl.textContent='مزازيك — الآن';
-    feed.scrollTo({top:0,behavior:'smooth'});
+    feed.scrollTo({top:0,behavior:'smooth'}); window.scrollTo({top:0,behavior:'smooth'});
   }
   $('#homeLogo').addEventListener('click',goHome);
 
