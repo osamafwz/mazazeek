@@ -215,10 +215,17 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
   function post(){
     try { pv.contentWindow.postMessage({ type:'maz-config', cfg:cfg }, location.origin); } catch(e){}
   }
-  function commit(){
+  function rerenderPreview(){
+    try {
+      var w = pv.contentWindow;
+      if (w && typeof w.mazRerender === 'function') w.mazRerender();
+    } catch (e) {}
+  }
+  function commit(rebuild){
     clearTimeout(saveT);
     saveT = setTimeout(function(){ T.save(cfg); }, 160);
     post();
+    if (rebuild) setTimeout(rerenderPreview, 180);
   }
   function fit(){
     var pad = wrap.clientWidth < 700 ? 12 : 20;
@@ -640,9 +647,9 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
           var up=el('button'); up.type='button'; up.textContent='▲';
           var dn=el('button'); dn.type='button'; dn.textContent='▼';
           var del=el('button'); del.type='button'; del.textContent='✕'; del.title='احذف من القائمة';
-          up.addEventListener('click',function(){ if(moveRow(ids,i,-1)){ cfg.menus.items[c.id]=ids; commit(); draw(); } });
-          dn.addEventListener('click',function(){ if(moveRow(ids,i,1)){ cfg.menus.items[c.id]=ids; commit(); draw(); } });
-          del.addEventListener('click',function(){ ids.splice(i,1); cfg.menus.items[c.id]=ids; commit(); draw(); });
+          up.addEventListener('click',function(){ if(moveRow(ids,i,-1)){ cfg.menus.items[c.id]=ids; commit(true); draw(); } });
+          dn.addEventListener('click',function(){ if(moveRow(ids,i,1)){ cfg.menus.items[c.id]=ids; commit(true); draw(); } });
+          del.addEventListener('click',function(){ ids.splice(i,1); cfg.menus.items[c.id]=ids; commit(true); draw(); });
           mv.appendChild(up); mv.appendChild(dn); mv.appendChild(del);
           r.appendChild(nm); r.appendChild(mv);
           wrap.appendChild(r);
@@ -656,11 +663,11 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
         if(ids.indexOf(id)>-1){ toast('الفيديو موجود في القائمة'); return; }
         ids.push(id);
         cfg.menus.items[c.id]=ids;
-        setWorkField(id,'title',titleOf(id)===id?'':titleOf(id));
-        commit(); ain.value=''; draw();
+        setWorkField(id,'title',titleOf(id));
+        commit(true); ain.value=''; draw();
         fetch('https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v='+id+'&format=json')
           .then(function(r){ return r.ok?r.json():null; })
-          .then(function(j){ if(j&&j.title){ setWorkField(id,'title',j.title); commit(); draw(); } })
+          .then(function(j){ if(j&&j.title){ setWorkField(id,'title',j.title); commit(true); draw(); } })
           .catch(function(){});
       });
       ain.addEventListener('keydown',function(e){ if(e.key==='Enter'){ abtn.click(); } });
@@ -668,7 +675,7 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
         if(!confirm('ترجّع القائمة دي لقاعدتها الأصلية؟')) return;
         cfg.menus.items=cfg.menus.items||{};
         delete cfg.menus.items[c.id];
-        commit(); draw();
+        commit(true); draw();
       });
       draw();
       frag.appendChild(g.root);
