@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "savedAt": "2026-12-11T20:05:57.144Z",
+  "savedAt": "2026-12-11T20:07:25.098Z",
   "config": {
     "text": {
       "brandAr": "مزازيك",
@@ -67,8 +67,8 @@
         "nowTitle": 1,
         "footName": 1.28,
         "footTag": 1.3,
-        "brandAr": 1.28,
-        "brandEn": 1,
+        "brandAr": 1.4,
+        "brandEn": 1.38,
         "ytPill": 1
       },
       "weight": {},
