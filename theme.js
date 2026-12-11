@@ -372,7 +372,6 @@
 
   function init() {
     apply(load());
-    ownerLink();
     window.addEventListener('message', function (e) {
       if (e.origin !== location.origin && e.origin !== 'null') return;
       var d = e.data;
@@ -488,20 +487,6 @@
     last: function () { try { return JSON.parse(localStorage.getItem('maz.gh.last') || 'null'); } catch (e) { return null; } }
   };
   window.MazStore = MazStore;
-
-  /* رابط صغير للوحة التحكم — بيظهر على جهاز المالك بس، الزوار مايشوفوهوش */
-  function ownerLink() {
-    try {
-      if (localStorage.getItem('maz.owner') !== '1') return;
-    } catch (e) { return; }
-    var foot = document.querySelector('.foot');
-    if (!foot || foot.querySelector('.cfgLink')) return;
-    var a = document.createElement('a');
-    a.className = 'cfgLink';
-    a.href = 'control.html';
-    a.textContent = '⚙ لوحة التحكم';
-    foot.appendChild(a);
-  }
 
   window.MazTheme = {
     KEY: KEY,
