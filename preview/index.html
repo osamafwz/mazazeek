@@ -20,136 +20,102 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --c1:#03213A;   /* deepest navy */
-  --c2:#0A2841;
-  --c3:#18384D;
-  --c4:#26577B;
-  --c5:#2D5F86;
-  --c6:#7B979F;   /* steel */
-  --c7:#D7E2E1;   /* ice */
-  --hair:rgba(123,151,159,.28);
-  --hair-soft:rgba(123,151,159,.16);
-  --top-h:50px;
+  --c1:#03213A; --c2:#0A2841; --c3:#18384D; --c4:#26577B; --c5:#2D5F86; --c6:#7B979F; --c7:#D7E2E1;
+  --hair:rgba(123,151,159,.28); --hair-soft:rgba(123,151,159,.15);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
   background:var(--c1);color:var(--c7);
   font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;
-  display:flex;flex-direction:column;
-  height:100dvh;overflow:hidden;
-  text-rendering:optimizeLegibility;
-  -webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;height:100dvh;overflow:hidden;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
 }
 img{display:block}
+button{font-family:inherit}
 
-/* ---------- top: brand bar ---------- */
+/* header */
 .top{flex:0 0 auto;background:var(--c2);padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--hair)}
-.brand{display:flex;align-items:center;gap:9px;height:var(--top-h);padding:0 12px}
+.brand{display:flex;align-items:center;gap:9px;height:50px;padding:0 12px}
 .brand img{width:30px;height:30px;border-radius:50%;flex:0 0 auto}
-.brand .nm{font-weight:800;font-size:17px;line-height:1;letter-spacing:.2px}
-.brand .lt{font-size:10px;font-weight:600;letter-spacing:.22em;color:var(--c6);line-height:1;margin-top:3px;text-transform:uppercase}
+.brand .nm{font-weight:800;font-size:17px;line-height:1}
+.brand .lt{font-size:9.5px;font-weight:600;letter-spacing:.22em;color:var(--c6);line-height:1;margin-top:3px}
 .brand .sp{flex:1 1 auto}
-.brand .yt{
-  display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;
-  border:1px solid var(--c5);border-radius:999px;color:var(--c7);
-  font-size:11px;font-weight:600;text-decoration:none;white-space:nowrap;
-}
-.brand .yt:active{background:var(--c3)}
-.brand .yt svg{width:12px;height:12px;fill:var(--c7)}
+.brand a.yt{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border:1px solid var(--c5);border-radius:999px;color:var(--c7);font-size:11px;font-weight:600;text-decoration:none;white-space:nowrap}
+.brand a.yt:active{background:var(--c3)}
+.brand svg{width:12px;height:12px;fill:currentColor}
 
-/* ---------- player ---------- */
-.stage{position:relative;width:100%;aspect-ratio:16/9;background:#000}
-.stage iframe,#player{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* stage (hidden until a video is chosen) */
+.stage{display:none;flex:0 0 auto;background:#000}
+.stage.on{display:block}
+.playerbox{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+.playerbox iframe,#player{position:absolute;inset:0;width:100%;height:100%;border:0}
 #player{background:#000}
-
-/* now playing strip */
-.nowbar{
-  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;
-  padding:7px 12px;background:var(--c1);border-bottom:1px solid var(--hair-soft);
+.hint{
+  height:26px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:var(--c3);border-bottom:1px solid var(--hair-soft);
+  font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--c7);
+  opacity:0;transition:opacity .35s;
 }
-.nowbar img{width:22px;height:22px;border-radius:50%;opacity:.95}
+.hint.on{opacity:1}
+.nowbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 12px;background:var(--c1);border-bottom:1px solid var(--hair-soft)}
+.nowbar img{width:22px;height:22px;border-radius:50%}
 .nowtxt{min-width:0}
-.nowtxt .lbl{font-size:9.5px;font-weight:600;letter-spacing:.08em;color:var(--c6);line-height:1.2}
-.nowtxt .ttl{font-size:13px;font-weight:600;color:var(--c7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.nowtxt .lbl{font-size:9.5px;font-weight:600;letter-spacing:.06em;color:var(--c6);line-height:1.2}
+.nowtxt .ttl{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
 .acts{display:flex;align-items:center;gap:6px}
-.iconbtn{
-  display:inline-flex;align-items:center;justify-content:center;gap:5px;
-  height:30px;min-width:30px;padding:0 8px;border:1px solid var(--c5);border-radius:8px;
-  background:transparent;color:var(--c7);font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;
-}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;height:30px;min-width:30px;padding:0 8px;border:1px solid var(--c5);border-radius:8px;background:transparent;color:var(--c7);font-size:11px;font-weight:600;cursor:pointer}
 .iconbtn:active{background:var(--c3)}
 .iconbtn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-
-/* download button — hidden until the track ends */
-.dl{
-  display:none;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:8px;
-  background:var(--c7);color:var(--c1);font-family:inherit;font-size:12px;font-weight:800;
-  cursor:pointer;text-decoration:none;white-space:nowrap;
-}
+.dl{display:none;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:8px;background:var(--c7);color:var(--c1);font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap}
 .dl.show{display:inline-flex;animation:pop .38s cubic-bezier(.2,1.5,.4,1) both}
 .dl svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 @keyframes pop{0%{opacity:0;transform:scale(.72)}100%{opacity:1;transform:scale(1)}}
 
-/* ---------- archive ---------- */
-.archive{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--c1)}
-.archhead{display:flex;align-items:center;gap:9px;padding:14px 14px 10px}
-.archhead img{width:26px;height:26px;border-radius:50%}
-.archhead h1{font-size:15px;font-weight:800;line-height:1.2}
-.archhead .cnt{font-size:11px;font-weight:600;color:var(--c6);margin-inline-start:auto;white-space:nowrap}
-.index{list-style:none;border-top:1px solid var(--hair)}
-.index li{border-bottom:1px solid var(--hair-soft)}
-.row{
-  position:relative;display:grid;grid-template-columns:30px 64px minmax(0,1fr) 12px;align-items:center;
-  gap:10px;width:100%;padding:8px 12px;background:transparent;border:0;color:inherit;
-  font-family:inherit;text-align:start;cursor:pointer;
-}
-.row:active{background:var(--c2)}
-.row .num{font-size:10.5px;font-weight:600;color:var(--c6);direction:ltr;text-align:center;font-variant-numeric:tabular-nums}
-.thumb{position:relative;width:64px;aspect-ratio:16/9;border-radius:5px;overflow:hidden;background:var(--c2)}
-.thumb img{width:100%;height:100%;object-fit:cover;opacity:.86}
-.thumb::after{content:"";position:absolute;inset:0;border:1px solid rgba(215,226,225,.10);border-radius:5px}
-.row .t{font-size:13px;font-weight:600;line-height:1.5;color:var(--c7);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.eq{display:none;align-items:flex-end;gap:2px;height:12px}
-.eq i{display:block;width:2px;background:var(--c7);border-radius:1px;animation:eq 1s ease-in-out infinite}
-.eq i:nth-child(1){height:5px;animation-delay:0s}
-.eq i:nth-child(2){height:11px;animation-delay:.18s}
-.eq i:nth-child(3){height:7px;animation-delay:.36s}
-@keyframes eq{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}
+/* feed */
+.feed{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.feedhead{display:flex;align-items:center;gap:9px;padding:16px 14px 6px}
+.feedhead img{width:26px;height:26px;border-radius:50%}
+.feedhead h1{font-size:15px;font-weight:800}
+.feedhead .cnt{font-size:11px;font-weight:600;color:var(--c6);margin-inline-start:auto;white-space:nowrap}
 
-.row.on{background:var(--c3)}
-.row.on::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:var(--c5)}
-.row.on .num{color:var(--c7)}
-.row.on .thumb img{opacity:1}
-.row.on .eq{display:flex}
+.cat{padding-top:14px;border-top:1px solid var(--hair-soft)}
+.cat:first-of-type{border-top:0}
+.cathead{display:flex;align-items:center;gap:9px;padding:0 14px 10px}
+.cathead h2{font-size:15px;font-weight:800;letter-spacing:.1px}
+.cathead .n{font-size:10.5px;font-weight:600;color:var(--c6);margin-inline-start:2px}
+.playall{margin-inline-start:auto;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border:1px solid var(--c5);border-radius:999px;background:transparent;color:var(--c7);font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.playall:active{background:var(--c3)}
+.playall svg{width:10px;height:10px;fill:currentColor}
 
-/* ---------- footer ---------- */
-.foot{padding:26px 16px calc(34px + env(safe-area-inset-bottom));text-align:center;border-top:1px solid var(--hair);margin-top:6px}
+.rail{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:0 14px 16px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.card{flex:0 0 auto;width:150px;scroll-snap-align:start;background:transparent;border:0;padding:0;text-align:start;color:inherit;cursor:pointer}
+.cthumb{position:relative;display:block;width:150px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:var(--c2);border:1px solid rgba(215,226,225,.10)}
+.cthumb img{width:100%;height:100%;object-fit:cover;opacity:.88}
+.cnum{position:absolute;top:4px;inset-inline-start:4px;font-size:9.5px;font-weight:700;color:var(--c7);background:rgba(3,33,58,.78);border-radius:4px;padding:1px 5px;direction:ltr;font-variant-numeric:tabular-nums}
+.cdur{position:absolute;bottom:4px;inset-inline-end:4px;font-size:9.5px;font-weight:600;color:var(--c7);background:rgba(3,33,58,.78);border-radius:4px;padding:1px 5px;direction:ltr}
+.ctitle{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px;font-weight:600;line-height:1.5;margin-top:6px;color:var(--c6)}
+.card.on .ctitle{color:var(--c7)}
+.card.on .cthumb{border-color:var(--c5);box-shadow:0 0 0 1px var(--c5)}
+.card.on .cthumb::after{content:"";position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 0 2px var(--c5)}
+
+/* footer */
+.foot{padding:26px 16px calc(34px + env(safe-area-inset-bottom));text-align:center;border-top:1px solid var(--hair);margin-top:8px}
 .foot .big{width:66px;height:66px;border-radius:50%;margin:0 auto 10px}
-.foot .fn{font-size:19px;font-weight:800;line-height:1.2}
-.foot .fl{font-size:10px;font-weight:600;letter-spacing:.28em;color:var(--c6);margin-top:5px;text-transform:uppercase}
+.foot .fn{font-size:19px;font-weight:800}
+.foot .fl{font-size:10px;font-weight:600;letter-spacing:.28em;color:var(--c6);margin-top:5px}
 .foot .tag{font-size:12px;color:var(--c6);margin-top:9px;line-height:1.7}
 .social{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
-.social a,.social button{
-  display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;
-  border:1px solid var(--c5);border-radius:999px;background:transparent;color:var(--c7);
-  font-family:inherit;font-size:12px;font-weight:600;text-decoration:none;cursor:pointer;
-}
+.social a,.social button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border:1px solid var(--c5);border-radius:999px;background:transparent;color:var(--c7);font-size:12px;font-weight:600;text-decoration:none;cursor:pointer}
 .social a:active,.social button:active{background:var(--c3)}
 .social svg{width:14px;height:14px;fill:currentColor}
-.note{font-size:10.5px;color:var(--c6);opacity:.75;margin-top:18px;letter-spacing:.02em}
+.note{font-size:10.5px;color:var(--c6);opacity:.75;margin-top:18px}
 
-/* toast */
-.toast{
-  position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));margin-inline:auto;width:max-content;max-width:86vw;
-  background:var(--c7);color:var(--c1);font-size:12px;font-weight:700;padding:9px 16px;border-radius:999px;
-  opacity:0;transform:translateY(8px);transition:.24s;pointer-events:none;z-index:50;
-}
+.toast{position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));margin-inline:auto;width:max-content;max-width:86vw;background:var(--c7);color:var(--c1);font-size:12px;font-weight:700;padding:9px 16px;border-radius:999px;opacity:0;transform:translateY(8px);transition:.24s;pointer-events:none;z-index:50}
 .toast.on{opacity:1;transform:none}
 
-@media (min-width:760px){
-  body{max-width:760px;margin-inline:auto;border-inline:1px solid var(--hair)}
-}
+@media (min-width:760px){body{max-width:760px;margin-inline:auto;border-inline:1px solid var(--hair)}}
 </style>
 </head>
 <body>
@@ -159,47 +125,47 @@ img{display:block}
     <img src="../assets/mazazeek-logo.png" alt="شعار مزازيك" width="30" height="30">
     <div>
       <div class="nm">مزازيك</div>
-      <div class="lt">Mazazeek</div>
+      <div class="lt">MAZAZEEK</div>
     </div>
     <div class="sp"></div>
     <a class="yt" href="https://www.youtube.com/channel/UCef1qaerKQjRyOM_QL5J6lw" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-      القناة
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> القناة
     </a>
   </div>
 
-  <div class="stage"><div id="player"></div></div>
-
-  <div class="nowbar">
-    <img src="../assets/mazazeek-logo.png" alt="" width="22" height="22">
-    <div class="nowtxt">
-      <div class="lbl" id="nowLbl">مزازيك — الآن</div>
-      <div class="ttl" id="nowTtl">جارٍ التحميل…</div>
-    </div>
-    <div class="acts">
-      <a class="dl" id="dlBtn" href="#" download target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
-        تحميل MP3
-      </a>
-      <button class="iconbtn" id="shareBtn" type="button" aria-label="شارك الصفحة">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>
-      </button>
+  <div class="stage" id="stage">
+    <div class="playerbox"><div id="player"></div></div>
+    <div class="hint" id="hint">انتظر الهدية بعد نهاية الفيديو</div>
+    <div class="nowbar">
+      <img src="../assets/mazazeek-logo.png" alt="" width="22" height="22">
+      <div class="nowtxt">
+        <div class="lbl" id="nowLbl">مزازيك — الآن</div>
+        <div class="ttl" id="nowTtl"></div>
+      </div>
+      <div class="acts">
+        <a class="dl" id="dlBtn" href="#" download target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg> تحميل MP3
+        </a>
+        <button class="iconbtn" id="shareBtn" type="button" aria-label="شارك الصفحة">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>
+        </button>
+      </div>
     </div>
   </div>
 </div>
 
-<main class="archive" id="archive">
-  <div class="archhead">
+<main class="feed" id="feed">
+  <div class="feedhead">
     <img src="../assets/mazazeek-logo.png" alt="" width="26" height="26">
     <h1>أرشيف مزازيك</h1>
     <span class="cnt" id="cnt"></span>
   </div>
-  <ol class="index" id="index"></ol>
+  <div id="cats"></div>
 
   <footer class="foot">
     <img class="big" src="../assets/mazazeek-logo.png" alt="شعار قناة مزازيك" width="66" height="66">
     <div class="fn">مزازيك</div>
-    <div class="fl">Mazazeek</div>
+    <div class="fl">MAZAZEEK</div>
     <div class="tag">موسيقى عربية بروح جديدة — توزيعات وريمكسات.</div>
     <div class="social">
       <a href="https://www.youtube.com/channel/UCef1qaerKQjRyOM_QL5J6lw" target="_blank" rel="noopener">
@@ -217,143 +183,131 @@ img{display:block}
 
 <script>
 (function(){
-  var songs=[], player=null, cur=-1, dlReady=false, apiReady=false;
+  var DATA='data.json';
+  var data=null, byId={}, player=null, apiReady=false, apiAsked=false, pendingId=null;
+  var queue=[], qi=-1, curId=null, dlShown=false, nextTimer=null, shownHint=false;
   var $=function(s){return document.querySelector(s)};
-  var indexEl=$('#index'), nowTtl=$('#nowTtl'), nowLbl=$('#nowLbl'),
-      dlBtn=$('#dlBtn'), cntEl=$('#cnt'), toastEl=$('#toast'), archiveEl=$('#archive');
+  var stage=$('#stage'), hintEl=$('#hint'), nowTtl=$('#nowTtl'), nowLbl=$('#nowLbl'),
+      dlBtn=$('#dlBtn'), cntEl=$('#cnt'), catsEl=$('#cats'), feed=$('#feed'), toastEl=$('#toast');
 
-  /* ---------- data ---------- */
-  fetch('songs.json',{cache:'no-cache'}).then(function(r){
-    if(!r.ok) throw new Error('songs '+r.status);
-    return r.json();
-  }).then(function(data){
-    songs=data.songs||[];
-    buildIndex();
-    cntEl.textContent=songs.length+' عمل';
-    if(songs.length) select(0,{scroll:false});
-    loadApi();
-  }).catch(function(e){
-    nowTtl.textContent='تعذّر تحميل الأرشيف';
-    cntEl.textContent='';
-  });
+  fetch(DATA,{cache:'no-cache'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+    data=d; d.works.forEach(function(w){byId[w.id]=w}); render(); cntEl.textContent=d.works.length+' عمل';
+    setTimeout(loadApi,1200);
+  }).catch(function(){ cntEl.textContent='تعذّر تحميل البيانات'; });
 
-  /* ---------- index ---------- */
-  function buildIndex(){
+  /* ---------- categories ---------- */
+  function listFor(c){
+    var ws=data.works;
+    if(c.rule==='tag') return ws.filter(function(w){return w.tags.indexOf(c.tag)>-1});
+    if(c.rule==='ids') return (c.ids||[]).map(function(id){return byId[id]}).filter(Boolean);
+    if(c.rule==='top_views') return ws.filter(function(w){return w.views}).sort(function(a,b){return b.views-a.views}).slice(0,c.limit||10);
+    return ws.slice();
+  }
+  function render(){
     var frag=document.createDocumentFragment();
-    songs.forEach(function(s,i){
-      var li=document.createElement('li');
-      var b=document.createElement('button');
-      b.type='button'; b.className='row'; b.dataset.i=i;
-      b.setAttribute('aria-label','تشغيل: '+s.title);
-      b.innerHTML=
-        '<span class="num">'+String(s.n).padStart(2,'0')+'</span>'+
-        '<span class="thumb"><img loading="lazy" decoding="async" width="64" height="36" alt="" src="https://i.ytimg.com/vi/'+s.id+'/mqdefault.jpg"></span>'+
-        '<span class="t"></span>'+
-        '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>';
-      b.querySelector('.t').textContent=s.title;
-      b.addEventListener('click',function(){ select(i,{scroll:false}); });
-      li.appendChild(b); frag.appendChild(li);
+    data.categories.forEach(function(c){
+      var list=listFor(c); if(!list.length) return;
+      var sec=document.createElement('section'); sec.className='cat';
+      var head=document.createElement('div'); head.className='cathead';
+      head.innerHTML='<h2></h2><span class="n"></span>'+
+        '<button class="playall" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> تشغيل الكل</button>';
+      head.querySelector('h2').textContent=c.name;
+      head.querySelector('.n').textContent=list.length;
+      head.querySelector('.playall').addEventListener('click',function(){ playList(list,0,true); });
+      var rail=document.createElement('div'); rail.className='rail';
+      list.forEach(function(w){
+        var b=document.createElement('button'); b.type='button'; b.className='card'; b.dataset.id=w.id;
+        b.setAttribute('aria-label','تشغيل: '+w.title);
+        b.innerHTML='<span class="cthumb"><img loading="lazy" decoding="async" width="150" height="84" alt="" src="https://i.ytimg.com/vi/'+w.id+'/mqdefault.jpg">'+
+          '<span class="cnum">'+String(indexOf(w.id)+1).padStart(2,'0')+'</span>'+
+          (w.duration?'<span class="cdur">'+w.duration+'</span>':'')+'</span><span class="ctitle"></span>';
+        b.querySelector('.ctitle').textContent=w.title;
+        b.addEventListener('click',function(){ playList(list,list.indexOf(w),false); });
+        rail.appendChild(b);
+      });
+      sec.appendChild(head); sec.appendChild(rail); frag.appendChild(sec);
     });
-    indexEl.appendChild(frag);
+    catsEl.appendChild(frag);
+  }
+  function indexOf(id){ for(var i=0;i<data.works.length;i++) if(data.works[i].id===id) return i; return -1; }
+
+  /* ---------- playback ---------- */
+  function playList(list,i,autoAdvance){
+    if(!list.length) return;
+    queue=autoAdvance?list.map(function(w){return w.id}):[list[i].id];
+    qi=0; showStage(); loadWork(list[i].id);
+  }
+  function showStage(){ if(!stage.classList.contains('on')){ stage.classList.add('on'); } }
+  function loadWork(id){
+    curId=id; var w=byId[id]; if(!w) return;
+    clearTimeout(nextTimer); hideDownload(); hideHint(true);
+    nowTtl.textContent=w.title; nowLbl.textContent='مزازيك — '+String(indexOf(id)+1).padStart(2,'0');
+    dlBtn.setAttribute('href',w.mp3);
+    markActive(id);
+    if(player&&player.loadVideoById) player.loadVideoById(id);
+    else { pendingId=id; if(apiReady){ createPlayer(); } else { loadApi(); } }
+  }
+  function nextInQueue(){
+    if(qi+1>=queue.length) return false;
+    qi++; loadWork(queue[qi]); return true;
+  }
+  function markActive(id){
+    var cards=catsEl.querySelectorAll('.card');
+    for(var i=0;i<cards.length;i++) cards[i].classList.toggle('on',cards[i].dataset.id===id);
   }
 
-  function markActive(i){
-    var rows=indexEl.querySelectorAll('.row');
-    for(var k=0;k<rows.length;k++){
-      var on=(k===i);
-      rows[k].classList.toggle('on',on);
-      if(on){rows[k].setAttribute('aria-current','true')}else{rows[k].removeAttribute('aria-current')}
-    }
-  }
-
-  /* ---------- youtube ---------- */
   function loadApi(){
-    if(window.YT && window.YT.Player){apiReady=true;createPlayer();return}
-    window.onYouTubeIframeAPIReady=function(){apiReady=true;createPlayer()};
-    var t=document.createElement('script');
-    t.src='https://www.youtube.com/iframe_api';
-    t.async=true;
-    document.head.appendChild(t);
+    if(apiReady||apiAsked) return; apiAsked=true;
+    if(window.YT&&window.YT.Player){ apiReady=true; createPlayer(); return; }
+    window.onYouTubeIframeAPIReady=function(){ apiReady=true; createPlayer(); };
+    var t=document.createElement('script'); t.src='https://www.youtube.com/iframe_api'; t.async=true; document.head.appendChild(t);
   }
-
   function createPlayer(){
+    if(player) return;
     player=new YT.Player('player',{
       width:'100%',height:'100%',
-      videoId:songs[cur]?songs[cur].id:'',
-      playerVars:{controls:1,rel:0,playsinline:1,modestbranding:1,iv_load_policy:3,fs:1,origin:location.origin},
-      events:{
-        onReady:function(){ poll(); },
-        onStateChange:function(e){ if(e.data===0) checkEnd(); }
-      }
+      videoId:pendingId||'',
+      playerVars:{autoplay:1,controls:1,rel:0,playsinline:1,modestbranding:1,iv_load_policy:3,fs:1,origin:location.origin},
+      events:{ onReady:function(){ if(pendingId&&curId!==pendingId) player.loadVideoById(curId); }, onStateChange:function(e){ if(e.data===0) checkEnd(); } }
     });
-    window.mzPlayer=player;      /* hook for the control panel / debugging */
-    window.mzSongs=function(){ return songs; };
+    window.mzPlayer=player;
+    window.mzData=function(){ return data; };
   }
 
-  /* ---------- selection ---------- */
-  function select(i,opts){
-    if(i<0||i>=songs.length) return;
-    opts=opts||{};
-    var s=songs[i];
-    if(i===cur){
-      if(player&&player.playVideo) player.playVideo();
-      return;
-    }
-    cur=i;
-    hideDownload();
-    markActive(i);
-    nowTtl.textContent=s.title;
-    nowLbl.textContent='مزازيك — '+String(s.n).padStart(2,'0');
-    dlBtn.setAttribute('href',s.mp3);
-    dlBtn.setAttribute('download','');
-    if(player&&player.loadVideoById){ player.loadVideoById(s.id); }
-    if(opts.scroll!==false) scrollRowIntoView(i);
-  }
-
-  function scrollRowIntoView(i){
-    var row=indexEl.querySelector('.row[data-i="'+i+'"]');
-    if(!row) return;
-    var top=row.offsetTop-archiveEl.clientHeight/2+row.offsetHeight/2;
-    archiveEl.scrollTo({top:Math.max(0,top),behavior:'smooth'});
-  }
-
-  /* ---------- download reveal ---------- */
-  function checkEnd(){
-    if(!player||typeof player.getDuration!=='function') return;
+  /* ---------- ticker: gift hint + end detection ---------- */
+  setInterval(function(){
+    if(!player||typeof player.getCurrentTime!=='function'||!curId) return;
     var d=player.getDuration(), t=player.getCurrentTime(), st=player.getPlayerState();
-    if(d>0 && (st===0 || t>=d-1)) revealDownload();
-  }
-  var timer=setInterval(function(){ if(player&&player.getDuration) checkEnd(); },1000);
-  function poll(){ setTimeout(function(){ checkEnd(); },1200); }
+    if(!(d>0)) return;
+    var ended=(st===0)||(t>=d-1);
+    if(ended){ hideHint(true); checkEnd(); return; }
+    if(t<60){ hideHint(true); return; }
+    var phase=(t-60)%25;               /* 5s visible, 20s hidden */
+    if(phase<5) showHint(); else hideHint();
+  },500);
 
-  function revealDownload(){
-    if(dlReady||cur<0) return;
-    dlReady=true;
-    dlBtn.classList.add('show');
-    toast('خلصت الأغنية — التحميل ظهر');
+  function showHint(){ if(shownHint) return; shownHint=true; hintEl.classList.add('on'); }
+  function hideHint(force){ if(!shownHint&&!force) return; shownHint=false; hintEl.classList.remove('on'); }
+
+  function checkEnd(){
+    if(dlShown||!curId) return;
+    dlShown=true; dlBtn.classList.add('show'); toast('خلصت الأغنية — التحميل ظهر');
+    if(queue.length>qi+1){ nextTimer=setTimeout(function(){ nextInQueue(); },12000); }
   }
-  function hideDownload(){
-    dlReady=false;
-    dlBtn.classList.remove('show');
-  }
+  function hideDownload(){ dlShown=false; dlBtn.classList.remove('show'); }
+  dlBtn.addEventListener('click',function(){ clearTimeout(nextTimer); });
 
   /* ---------- share ---------- */
   function share(){
-    var data={title:'مزازيك Mazazeek',text:'مزازيك — موسيقى عربية بروح جديدة',url:location.href.split('#')[0]};
-    if(navigator.share){
-      navigator.share(data).catch(function(){});
-    }else if(navigator.clipboard){
-      navigator.clipboard.writeText(data.url).then(function(){toast('تم نسخ الرابط')});
-    }
+    var d={title:'مزازيك Mazazeek',text:'مزازيك — موسيقى عربية بروح جديدة',url:location.href.split('#')[0]};
+    if(navigator.share){ navigator.share(d).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(d.url).then(function(){toast('تم نسخ الرابط')}); }
   }
   $('#shareBtn').addEventListener('click',share);
   $('#shareBtn2').addEventListener('click',share);
 
   var toastT;
-  function toast(msg){
-    toastEl.textContent=msg; toastEl.classList.add('on');
-    clearTimeout(toastT); toastT=setTimeout(function(){toastEl.classList.remove('on')},2600);
-  }
+  function toast(m){ toastEl.textContent=m; toastEl.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){toastEl.classList.remove('on')},2600); }
 })();
 </script>
 </body>
