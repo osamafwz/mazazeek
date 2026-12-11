@@ -210,7 +210,7 @@ button{font-family:inherit}
 (function(){
   var DATA='data.json';
   var data=null, byId={}, player=null, apiReady=false, apiAsked=false, pendingId=null;
-  var queue=[], qi=-1, curId=null, dlShown=false, nextTimer=null, shownHint=false;
+  var queue=[], qi=-1, curId=null, dlShown=false, nextTimer=null, shownHint=false, curHasMp3=false;
   var $=function(s){return document.querySelector(s)};
   var stage=$('#stage'), hintEl=$('#hint'), nowTtl=$('#nowTtl'), nowLbl=$('#nowLbl'),
       dlBtn=$('#dlBtn'), cntEl=$('#cnt'), catsEl=$('#cats'), feed=$('#feed'), toastEl=$('#toast'),
@@ -269,8 +269,10 @@ button{font-family:inherit}
   function loadWork(id){
     curId=id; var w=byId[id]; if(!w) return;
     clearTimeout(nextTimer); hideDownload(); hideHint(true);
+    curHasMp3=!!w.mp3;
     nowTtl.textContent=w.title; nowLbl.textContent='مزازيك — '+String(indexOf(id)+1).padStart(2,'0');
-    dlBtn.setAttribute('href',w.mp3);
+    if(curHasMp3){ dlBtn.setAttribute('href',w.mp3); dlBtn.style.display=''; }
+    else { dlBtn.setAttribute('href','#'); dlBtn.style.display='none'; dlBtn.classList.remove('show'); }
     markActive(id);
     if(player&&player.loadVideoById) player.loadVideoById(id);
     else { pendingId=id; if(apiReady){ createPlayer(); } else { loadApi(); } }
@@ -307,6 +309,7 @@ button{font-family:inherit}
     if(!player||typeof player.getCurrentTime!=='function'||!curId) return;
     var d=player.getDuration(), t=player.getCurrentTime(), st=player.getPlayerState();
     if(!(d>0)) return;
+    if(!curHasMp3){ hideHint(true); return; }
     var ended=(st===0)||(t>=d-1);
     if(ended){ hideHint(true); checkEnd(); return; }
     if(t<60){ hideHint(true); return; }
@@ -318,11 +321,11 @@ button{font-family:inherit}
   function hideHint(force){ if(!shownHint&&!force) return; shownHint=false; hintEl.classList.remove('on'); }
 
   function checkEnd(){
-    if(dlShown||!curId) return;
+    if(dlShown||!curId||!curHasMp3) return;
     dlShown=true; dlBtn.classList.add('show'); toast('خلصت الأغنية — التحميل ظهر');
     if(queue.length>qi+1){ nextTimer=setTimeout(function(){ nextInQueue(); },12000); }
   }
-  function hideDownload(){ dlShown=false; dlBtn.classList.remove('show'); }
+  function hideDownload(){ dlShown=false; dlBtn.classList.remove('show'); if(curHasMp3) dlBtn.style.display=''; }
   dlBtn.addEventListener('click',function(){ clearTimeout(nextTimer); });
 
   /* ---------- share ---------- */
