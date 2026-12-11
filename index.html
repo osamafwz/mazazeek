@@ -47,14 +47,20 @@ button{font-family:inherit}
 
 /* header */
 .top{flex:0 0 auto;background:var(--c2);padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--hair)}
-.brand{display:flex;align-items:center;gap:9px;height:50px;padding:0 12px}
+.brand{display:flex;align-items:center;gap:6px;height:50px;padding:0 12px}
 .brand img{width:30px;height:30px;border-radius:50%;flex:0 0 auto}
-.brand .nm{font-weight:800;font-size:17px;line-height:1;color:var(--lime)}
-.brand .lt{font-size:9.5px;font-weight:600;letter-spacing:.22em;color:var(--c6);line-height:1;margin-top:3px}
+.brand .names{display:flex;align-items:center;gap:5px;min-width:0}
+.brand .nm{font-weight:800;font-size:clamp(10px,3vw,15px);line-height:1;color:var(--lime);white-space:nowrap}
+.brand .lt{font-size:clamp(6px,1.8vw,9px);font-weight:600;letter-spacing:.06em;color:var(--c6);line-height:1;white-space:nowrap}
 .brand .sp{flex:1 1 auto}
-.brand a.yt{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 8px;border:1px solid var(--c5);border-radius:999px;color:var(--c7);font-size:clamp(10px,2.6vw,11px);font-weight:600;text-decoration:none;white-space:nowrap;flex:0 0 auto}
+.brand a.yt{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 8px;border:1px solid var(--c5);border-radius:999px;color:var(--c7);font-size:clamp(9.5px,2.6vw,11px);font-weight:600;text-decoration:none;white-space:nowrap;flex:0 0 auto}
 .brand a.yt:active{background:var(--c3)}
 .brand svg{width:12px;height:12px;fill:currentColor}
+@media (max-width:389px){
+  .brand .nm{font-size:9.5px}
+  .brand .lt{font-size:5.6px;letter-spacing:.02em}
+  .brand a.yt{font-size:9px}
+}
 
 /* stage (hidden until a video is chosen) */
 .stage{display:none;flex:0 0 auto;background:#000}
@@ -224,8 +230,8 @@ button{font-family:inherit}
   .top{position:sticky;top:0;z-index:20;box-shadow:0 1px 0 var(--hair)}
   .brand{max-width:1240px;margin:0 auto;height:56px;padding:0 22px}
   .brand img{width:34px;height:34px}
-  .brand .nm{font-size:19px}
-  .brand .lt{font-size:10px}
+  .brand .nm{font-size:15px}
+  .brand .lt{font-size:9px}
   .stage{background:var(--c1)}
   .playerbox{width:min(100%,calc(46vh * 16 / 9));margin:0 auto}
   .hint,.nowbar{max-width:min(100%,calc(46vh * 16 / 9));margin-inline:auto}
@@ -254,9 +260,9 @@ button{font-family:inherit}
     <button class="logoBtn" id="homeLogo" type="button" aria-label="الرئيسية — إغلاق المشغل">
       <img src="assets/mazazeek-logo.png" alt="شعار مزازيك" width="30" height="30">
     </button>
-    <div>
-      <div class="nm">مزازيك</div>
-      <div class="lt">MAZAZEEK</div>
+    <div class="names">
+      <span class="nm">مزازيك</span>
+      <span class="lt">MAZAZEEK</span>
     </div>
     <div class="sp"></div>
     <button class="shareTop" id="shareTop" type="button" aria-label="شارك الصفحة">
