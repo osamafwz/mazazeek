@@ -1683,8 +1683,13 @@ footer .ltr{direction:ltr;unicode-bidi:embed}
       if(out.length>=8)return;
       var h=card.querySelector('h3'), a=card.querySelector('.artist');
       var title=h?h.textContent.trim():'', artist=a?a.textContent.trim():'';
-      var words=normText(title+' '+artist).split(' ');
-      var starts=words.some(function(w){return w.indexOf(q)===0;});
+      var hay=normText(title+' '+artist);
+      var words=hay.split(' ');
+      // Single word: a word in the title/artist starts with it.
+      // Multi-word (e.g. "ام كلثوم"): the whole phrase appears in
+      // the title/artist, so suggestions keep narrowing with every
+      // new letter instead of disappearing at the space.
+      var starts=hay.indexOf(q)===0 || hay.indexOf(' '+q)!==-1 || words.some(function(w){return w.indexOf(q)===0;});
       var catOk=activeFilter==='all' || (card.getAttribute('data-cat')||'').split(' ').indexOf(activeFilter)!==-1;
       if(starts && catOk)out.push({title:title,artist:artist});
     });
