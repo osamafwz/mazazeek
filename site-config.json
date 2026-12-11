@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "savedAt": "2026-12-11T19:57:52.001Z",
+  "savedAt": "2026-12-11T20:05:57.144Z",
   "config": {
     "text": {
       "brandAr": "مزازيك",
@@ -55,19 +55,19 @@
       "family": "Cairo",
       "size": {
         "kicker": 1,
-        "heroTitle": 1,
+        "heroTitle": 0.76,
         "heroLead": 0.8,
         "heroMeta": 1,
         "btn": 1,
         "catTitle": 1,
         "cardTitle": 1,
-        "feedTitle": 1,
-        "search": 0.88,
+        "feedTitle": 1.16,
+        "search": 1.16,
         "playAll": 1,
         "nowTitle": 1,
-        "footName": 1,
-        "footTag": 1,
-        "brandAr": 1,
+        "footName": 1.28,
+        "footTag": 1.3,
+        "brandAr": 1.28,
         "brandEn": 1,
         "ytPill": 1
       },
