@@ -143,10 +143,9 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
   .frameWrap{padding:6px;overflow-y:auto;overflow-x:hidden;align-items:flex-start;max-width:100%}
   .bar{padding:7px 8px;gap:7px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .bar::-webkit-scrollbar{display:none}
-  .bar .id{flex:0 0 auto}
-  .bar .id small{display:none}
+  .bar .id{display:none}
   .bar .sp{display:none}
-  .savestate{flex:0 0 auto;font-size:10px;max-width:none}
+  .savestate{display:none}
   .btn{height:30px;padding:0 10px;font-size:11.5px;flex:0 0 auto}
   .devbar{padding:6px 8px;gap:5px;overflow-x:auto;scrollbar-width:none}
   .dev{height:26px;padding:0 9px;font-size:11px}
@@ -718,10 +717,10 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
     var g2 = group('ربط GitHub', 'مرة واحدة بس — التوكن بيتخزن على جهازك مش في الموقع');
     var box = el('div','codebox');
     box.innerHTML = '<ol>' +
-      '<li>افتح GitHub ← Settings ← Developer settings ← <b>Fine-grained tokens</b> ← Generate new token.</li>' +
-      '<li>Repository access: <b>Only select repositories</b> ← <code>osamafwz/mazazeek</code>.</li>' +
-      '<li>Permissions ← Repository permissions ← <b>Contents: Read and write</b>. (بس كده)</li>' +
-      '<li>انسخ التوكن وحطه هنا تحت، واضغط «اربط».</li>' +
+      '<li>GitHub ← Settings ← Developer settings ← <b>Fine-grained tokens</b> ← Generate new.</li>' +
+      '<li>Only select repositories ← <code>osamafwz/mazazeek</code></li>' +
+      '<li>Contents = <b>Read and write</b> (بس كده)</li>' +
+      '<li>الصق التوكن تحت واضغط «اربط»</li>' +
       '</ol>';
     g2.body.appendChild(box);
     var tin = el('input'); tin.type = 'password'; tin.placeholder = 'github_pat_…'; tin.autocomplete = 'off';
