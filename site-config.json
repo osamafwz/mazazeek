@@ -1,12 +1,12 @@
 {
   "v": 1,
-  "savedAt": "2026-12-11T20:07:25.098Z",
+  "savedAt": "2026-12-11T20:10:52.005Z",
   "config": {
     "text": {
       "brandAr": "مزازيك",
       "brandEn": "MAZAZEEK",
       "shareTop": "شارك الصفحة",
-      "ytPill": "اشترك في القناة على يوتيوب",
+      "ytPill": "القناة على يوتيوب",
       "ytFoot": "يوتيوب",
       "kickerAr": "مزازيك",
       "kickerEn": "MAZAZEEK",
@@ -18,7 +18,7 @@
       "metaVideos": "59",
       "metaSubs": "3.99K",
       "metaTop": "الضوء الشارد — 166K مشاهدة",
-      "play": "شاهد الفيديو المميز",
+      "play": "الأعلى مشاهدة",
       "browse": "تصفح قوائم التشغيل",
       "searchPh": "دوّر على أغنية…",
       "archive": "أرشيف مزازيك",
