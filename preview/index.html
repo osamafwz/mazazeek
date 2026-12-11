@@ -20,13 +20,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* palette from the old site: purple surfaces, near-black base, lime accent */
-  --c1:#0b0b13; --c2:#141603; --c3:#4c1d95; --c4:#581c87; --c5:#7c3aed; --c6:#8e8ea3; --c7:#f7f7f2;
-  --hair:rgba(168,85,247,.28); --hair-soft:rgba(168,85,247,.15);
-  --pur1:#4c1d95; --pur2:#5b21b6; --pur3:#581c87; --pur4:#7c3aed; --pur5:#9333ea; --pur6:#a855f7;
-  --lime:#d9f24f; --lime2:#aec92b; --lime3:#8fa61f; --lime4:#f4ffb0;
-  --green:#10b981; --green2:#a7f3d0;
-  --t2:#e9e9f2; --t3:#c6c6d4; --t4:#8e8ea3;
+  /* palette copied verbatim from the old site's index.html */
+  --bg:#07070C; --bg2:#0B0B13;
+  --panel:#12121D; --panel2:#181826; --panel3:#1F1F30;
+  --ink:#F7F7F2; --soft:#C6C6D4; --muted:#8E8EA3;
+  --lime:#D9F24F; --lime-deep:#AEC92B; --lime-ink:#141603;
+  --violet:#7C3AED; --violet2:#A855F7; --violet-deep:#4C1D95;
+  --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.20);
+  --shadow:0 18px 44px rgba(0,0,0,.55);
+  --radius:18px;
+  /* role aliases used across this page */
+  --c1:var(--bg); --c2:var(--panel); --c3:var(--violet-deep); --c4:var(--violet-deep); --c5:var(--violet); --c6:var(--muted); --c7:var(--ink);
+  --hair:var(--line2); --hair-soft:var(--line);
+  --lime2:var(--lime-deep); --lime4:#F4FFB0; --t3:var(--soft); --green:#10B981; --green2:#A7F3D0;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -146,10 +152,72 @@ button{font-family:inherit}
 .shareTop:active{color:var(--c7)}
 .social svg.shareIco,.iconbtn svg.shareIco{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 .social button svg.shareIco{width:15px;height:15px}
-.hero{padding:20px 18px 16px;text-align:center;background:radial-gradient(120% 100% at 50% 0%,rgba(124,58,237,.34),rgba(5,5,10,0) 72%)}
-.hero .k{font-size:10px;font-weight:700;letter-spacing:.36em;color:var(--c6)}
-.hero .s{margin-top:9px;font-size:25px;font-weight:800;line-height:1.4;background:linear-gradient(180deg,#f4ffb0 8%,#d9f24f 54%,#aec92b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero .r{width:56px;height:2px;margin:13px auto 0;border-radius:2px;background:linear-gradient(90deg,rgba(217,242,79,0),var(--lime),rgba(217,242,79,0));box-shadow:0 0 12px rgba(217,242,79,.45)}
+/* ===== Cinematic hero (copied from the old index.html) ===== */
+.hero{position:relative;overflow:hidden;padding:78px 0 34px;background:
+  radial-gradient(720px 380px at 88% -60px,rgba(124,58,237,.35),transparent 65%),
+  radial-gradient(560px 320px at 6% 110%,rgba(217,242,79,.10),transparent 60%),var(--bg)}
+.hero .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+.hero-panel{
+  position:absolute;top:-40px;inset-inline-end:5%;width:290px;height:130%;
+  background:linear-gradient(180deg,rgba(139,92,246,.5),rgba(76,29,149,.16) 75%,transparent);
+  transform:skewX(-6deg);pointer-events:none;
+}
+.hero-panel::after{content:"";position:absolute;bottom:0;inset-inline-start:-130px;width:130px;height:46%;
+  background:linear-gradient(200deg,rgba(217,242,79,.5),rgba(217,242,79,0));}
+.hero-in{position:relative;z-index:2}
+.hero-kicker{color:var(--lime);font-weight:900;font-size:clamp(1.7rem,5.5vw,3rem);letter-spacing:.5px;line-height:1.4}
+.hero-kicker img{height:1.15em;width:auto;vertical-align:-.2em}
+.hero-kicker span{font-family:"Baloo 2","Cairo",sans-serif;letter-spacing:3px}
+.hero-title{font-size:clamp(3.1rem,9.5vw,6.8rem);font-weight:900;line-height:1.14;margin-top:10px;color:#fff}
+.hero-title .lime{color:var(--lime)}
+.hero-lead{color:var(--soft);font-size:clamp(1.02rem,2vw,1.2rem);max-width:34em;margin-top:18px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.hero-meta{color:var(--muted);margin-top:22px;font-size:.95rem}
+.hero-meta b{color:var(--ink)}
+.shapes{position:absolute;inset:0;z-index:1;pointer-events:none}
+.cube{position:absolute;transform-style:preserve-3d;animation:spin 16s linear infinite}
+.cube i{position:absolute;inset:0;background:linear-gradient(135deg,rgba(168,85,247,.9),rgba(76,29,149,.9));border:1px solid rgba(255,255,255,.28)}
+.cube-a{width:84px;height:84px;top:56px;inset-inline-end:13%}
+.cube-a i:nth-child(1){transform:translateZ(42px)}
+.cube-a i:nth-child(2){transform:rotateY(180deg) translateZ(42px)}
+.cube-a i:nth-child(3){transform:rotateY(90deg) translateZ(42px)}
+.cube-a i:nth-child(4){transform:rotateY(-90deg) translateZ(42px)}
+.cube-a i:nth-child(5){transform:rotateX(90deg) translateZ(42px)}
+.cube-a i:nth-child(6){transform:rotateX(-90deg) translateZ(42px)}
+.cube-b{width:48px;height:48px;bottom:38px;inset-inline-end:26%;animation-duration:11s;animation-direction:reverse}
+.cube-b i:nth-child(1){transform:translateZ(24px)}
+.cube-b i:nth-child(2){transform:rotateY(180deg) translateZ(24px)}
+.cube-b i:nth-child(3){transform:rotateY(90deg) translateZ(24px)}
+.cube-b i:nth-child(4){transform:rotateY(-90deg) translateZ(24px)}
+.cube-b i:nth-child(5){transform:rotateX(90deg) translateZ(24px)}
+.cube-b i:nth-child(6){transform:rotateX(-90deg) translateZ(24px)}
+@keyframes spin{from{transform:rotateX(-18deg) rotateY(0)}to{transform:rotateX(-18deg) rotateY(360deg)}}
+.orb{position:absolute;border-radius:50%}
+.orb-lime{width:64px;height:64px;bottom:64px;inset-inline-end:7%;
+  background:radial-gradient(circle at 32% 30%,#F4FFB0,var(--lime) 55%,#8FA61F);
+  box-shadow:0 18px 34px rgba(217,242,79,.28)}
+.orb-teal{width:40px;height:40px;top:120px;inset-inline-end:32%;
+  background:radial-gradient(circle at 32% 30%,#A7F3D0,#10B981 60%,#065F46);
+  box-shadow:0 14px 26px rgba(16,185,129,.3)}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;justify-content:center;
+  background:var(--violet);color:#fff;font-weight:700;text-decoration:none;
+  padding:12px 26px;border-radius:999px;border:1px solid var(--violet);min-height:48px;
+  font-size:1rem;transition:background .15s ease,border-color .15s ease,color .15s ease;
+}
+.btn:hover{background:var(--violet-deep);border-color:var(--violet-deep)}
+.btn.lime{background:var(--lime);border-color:var(--lime);color:var(--lime-ink);box-shadow:0 10px 26px rgba(217,242,79,.22)}
+.btn.lime:hover{background:var(--lime-deep);border-color:var(--lime-deep)}
+.btn.ghost-l{background:transparent;color:var(--ink);border-color:var(--line2)}
+.btn.ghost-l:hover{border-color:var(--lime);color:var(--lime)}
+@media (prefers-reduced-motion:reduce){.cube{animation:none}}
+@media(max-width:640px){
+  .hero{padding:38px 0 22px}
+  .hero-title{font-size:clamp(2.4rem,12.5vw,3rem)}
+  .hero-panel{inset-inline-end:-70px;opacity:.7}
+  .cube-a{inset-inline-end:4%}
+  .orb-teal{display:none}
+}
 /* ---------- desktop: same page, wide layout ---------- */
 @media (min-width:900px){
   body{max-width:none;border:0;height:auto;min-height:100%;display:block;overflow:auto}
@@ -164,11 +232,9 @@ button{font-family:inherit}
   .nowbar{padding:8px 6px}
   .nowtxt .ttl{font-size:13.5px}
   .feed{overflow:visible;max-width:1240px;margin:0 auto;padding:0 22px}
-  .hero{padding:36px 0 22px;background:none}
+  .hero{padding:64px 0 30px;margin-inline:-22px}
   /* while a song plays, give the fold to the player and the archive */
   body:has(.stage.on) .hero{display:none}
-  .hero .s{font-size:40px}
-  .hero .k{font-size:11px;letter-spacing:.42em}
   .searchwrap{height:46px;margin:4px auto 0;max-width:680px}
   .feedhead{padding:22px 0 8px}
   .cat{padding-top:18px}
@@ -224,11 +290,25 @@ button{font-family:inherit}
 </div>
 
 <main class="feed" id="feed">
-  <div class="hero">
-    <div class="k">مزازيك</div>
-    <div class="s" id="slogan"></div>
-    <div class="r"></div>
-  </div>
+  <section class="hero">
+    <div class="hero-panel" aria-hidden="true"></div>
+    <div class="shapes" aria-hidden="true">
+      <div class="cube cube-a"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="cube cube-b"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="orb orb-lime"></span>
+      <span class="orb orb-teal"></span>
+    </div>
+    <div class="wrap hero-in">
+      <p class="hero-kicker">مزازيك <img src="https://osamafwz.github.io/mazazeek/assets/mazazeek-logo.png" alt="شعار مزازيك"> <span dir="ltr">MAZAZEEK</span><br>الصفحة الرسمية لقناة مزازيك على يوتيوب</p>
+      <h1 class="hero-title">موسيقى عربية<br><span class="lime">بروحٍ</span> جديدة</h1>
+      <p class="hero-lead">ألحان خالدة من سيد درويش وأم كلثوم وعمر خيرت، بتوزيعات سيمفونية وريمكسات عصرية. شاهدها هنا بمشغّل يوتيوب نفسه، وحمّل أي أغنية MP3 بجودة 192K.</p>
+      <div class="hero-actions">
+        <a class="btn lime" href="#" id="heroPlay">شاهد الفيديو المميز</a>
+        <a class="btn ghost-l" href="#" id="heroBrowse">تصفح قوائم التشغيل</a>
+      </div>
+      <p class="hero-meta"><b>59</b> فيديو في المكتبة • <b>3.99K</b> مشترك في القناة • الأكثر مشاهدة: <b>الضوء الشارد — 166K مشاهدة</b></p>
+    </div>
+  </section>
   <div class="searchwrap">
     <svg class="sico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
     <input id="q" type="search" placeholder="دوّر على أغنية…" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="ابحث في الأرشيف">
@@ -268,13 +348,12 @@ button{font-family:inherit}
   var queue=[], qi=-1, curId=null, dlShown=false, nextTimer=null, shownHint=false, curHasMp3=false;
   var $=function(s){return document.querySelector(s)};
   var stage=$('#stage'), hintEl=$('#hint'), nowTtl=$('#nowTtl'), nowLbl=$('#nowLbl'),
-      dlBtn=$('#dlBtn'), cntEl=$('#cnt'), catsEl=$('#cats'), feed=$('#feed'), toastEl=$('#toast'),
-      sloganEl=$('#slogan');
+      dlBtn=$('#dlBtn'), cntEl=$('#cnt'), catsEl=$('#cats'), feed=$('#feed'), toastEl=$('#toast');
   var siteUrl='https://osamafwz.github.io/mazazeek/preview/';
 
   fetch(DATA,{cache:'no-cache'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
     data=d; d.works.forEach(function(w){byId[w.id]=w}); render(); cntEl.textContent=d.works.length+' عمل';
-    if(d.site){ if(d.site.url) siteUrl=d.site.url; if(d.site.slogan) sloganEl.textContent=d.site.slogan; }
+    if(d.site){ if(d.site.url) siteUrl=d.site.url; }
     setTimeout(loadApi,1200);
   }).catch(function(){ cntEl.textContent='تعذّر تحميل البيانات'; });
 
@@ -377,6 +456,11 @@ button{font-family:inherit}
     qCount.textContent=uniq?('نتائج البحث: '+uniq+' عمل'):'مفيش نتائج بالاسم ده';
     railUpds.forEach(function(f){f();});
   }
+  (function(){
+    var hp=$('#heroPlay'), hb=$('#heroBrowse');
+    if(hp) hp.addEventListener('click',function(e){ e.preventDefault(); var c=document.querySelector('.card'); if(c) c.click(); });
+    if(hb) hb.addEventListener('click',function(e){ e.preventDefault(); var f=document.querySelector('.feedhead'); if(f) f.scrollIntoView({behavior:'smooth',block:'start'}); });
+  })();
   qEl.addEventListener('input',applySearch);
   qEl.addEventListener('search',applySearch);
   qClear.addEventListener('click',function(){ qEl.value=''; applySearch(); qEl.focus(); });
