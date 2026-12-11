@@ -605,7 +605,6 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
     (DATA.categories||[]).forEach(function(c){
       var g=group(c.name,'');
       var wrap=el('div');
-      g.body.appendChild(wrap);
       var addRow=el('div','field');
       var al=el('label'); al.textContent='أضف فيديو';
       var ac=el('div','ctl');
@@ -620,6 +619,7 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
       var rc=el('div','ctl'); rc.appendChild(reset);
       rr.appendChild(rl); rr.appendChild(rc);
       g.body.appendChild(rr);
+      g.body.appendChild(wrap);
 
       function items(){ return cfg.menus.items[c.id] || deriveList(c); }
       function draw(){
