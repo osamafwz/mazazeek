@@ -199,7 +199,7 @@ section.block.row-sec{padding-top:42px}
 .row-grid{display:flex;gap:18px;overflow-x:auto;padding:4px 2px 16px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--violet) transparent}
 .row-grid::-webkit-scrollbar{height:8px}
 .row-grid::-webkit-scrollbar-thumb{background:var(--violet-deep);border-radius:99px}
-.row-grid .vcard{flex:0 0 300px;scroll-snap-align:start}
+.row-grid .vcard{flex:0 0 360px;scroll-snap-align:start}
 .row-grid .vbody{padding:12px 14px 14px}
 .row-grid .vbody h3{font-size:.97rem;line-height:1.6}
 
@@ -1784,7 +1784,7 @@ footer .ltr{direction:ltr;unicode-bidi:embed}
       id:id,
       title:title||'فيديو مزازيك',
       artist:artist||'مزازيك Mazazeek',
-      thumb:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'
+      thumb:'https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg'
     };
   }
   function setPlayingUI(playing){
@@ -1803,7 +1803,7 @@ footer .ltr{direction:ltr;unicode-bidi:embed}
     current=p;
     pbTitle.textContent=p.info.title;
     pbArtist.textContent=p.info.artist;
-    if(p.info.thumb)pbThumb.src=p.info.thumb;
+    if(p.info.thumb){pbThumb.onerror=function(){this.onerror=null;this.src=this.src.replace('/maxresdefault.jpg','/hqdefault.jpg');};pbThumb.src=p.info.thumb;}
     pbToggle.disabled=false;
     bar.classList.remove('no-progress');
     paintProgress();
@@ -2035,7 +2035,7 @@ footer .ltr{direction:ltr;unicode-bidi:embed}
   function loadInBig(id){
     var info=videoInfo[id];
     if(!info||!featPlayer)return;
-    featPlayer.info={id:id,title:info.title,artist:info.artist,thumb:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'};
+    featPlayer.info={id:id,title:info.title,artist:info.artist,thumb:'https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg'};
     featPlayer.time=0; featPlayer.dur=0;
     featPlayer.iframe.src='https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1';
     setBarPlayer(featPlayer);
@@ -2111,7 +2111,8 @@ footer .ltr{direction:ltr;unicode-bidi:embed}
       var thumb=document.createElement('span');
       thumb.className='mini-thumb';
       var img=document.createElement('img');
-      img.src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
+      img.src='https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg';
+      img.onerror=function(){this.onerror=null;this.src=this.src.replace('/maxresdefault.jpg','/hqdefault.jpg');};
       img.alt='';
       img.loading='lazy';
       var play=document.createElement('span');
