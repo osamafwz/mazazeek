@@ -3,181 +3,652 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لوحة تحكم مزازيك</title>
+<title>لوحة تحكم مزازيك — احترافية</title>
 <style>
   *{box-sizing:border-box}
-  body{margin:0;background:#0b0b10;color:#f2f2f2;font-family:"Cairo",system-ui,sans-serif;padding:24px 16px 80px}
-  .wrap{max-width:640px;margin:0 auto}
-  h1{font-size:1.6rem;margin:0 0 4px}
-  .sub{color:#9a9aa5;margin:0 0 24px;font-size:.95rem}
+  body{margin:0;background:#0b0b10;color:#f2f2f2;font-family:"Cairo",system-ui,sans-serif;padding:0 0 90px}
+  header{position:sticky;top:0;z-index:50;background:#101016ee;border-bottom:1px solid #262633;padding:12px 16px;backdrop-filter:blur(6px)}
+  .head-in{max-width:980px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .head-in h1{font-size:1.15rem;margin:0;flex:1;min-width:180px}
+  .head-in h1 small{display:block;font-size:.75rem;color:#9a9aa5;font-weight:400}
+  .wrap{max-width:980px;margin:0 auto;padding:18px 16px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{border:1px solid #33333f;background:#16161d;color:#ddd;border-radius:999px;padding:8px 16px;cursor:pointer;font-family:inherit;font-size:.95rem}
+  .tab.on{background:#D9F24F;color:#111;border-color:#D9F24F;font-weight:800}
+  .pane{display:none}
+  .pane.on{display:block}
   .card{background:#16161d;border:1px solid #2a2a35;border-radius:14px;padding:18px;margin-bottom:16px}
-  .card h2{font-size:1.05rem;margin:0 0 12px;color:#D9F24F}
-  label{display:block;font-size:.9rem;color:#c9c9d4;margin:12px 0 5px}
-  input[type=text],input[type=password],textarea{width:100%;background:#0b0b10;border:1px solid #33333f;color:#fff;border-radius:9px;padding:11px 12px;font-size:1rem;font-family:inherit}
+  .card h2{font-size:1.05rem;margin:0 0 4px;color:#D9F24F}
+  .card .desc{font-size:.85rem;color:#9a9aa5;margin:0 0 12px;line-height:1.7}
+  label{display:block;font-size:.88rem;color:#c9c9d4;margin:12px 0 5px}
+  input[type=text],input[type=password],input[type=number],textarea,select{width:100%;background:#0b0b10;border:1px solid #33333f;color:#fff;border-radius:9px;padding:10px 12px;font-size:1rem;font-family:inherit}
   textarea{resize:vertical;min-height:64px}
+  input[type=color]{width:52px;height:38px;padding:2px;background:#0b0b10;border:1px solid #33333f;border-radius:8px;cursor:pointer}
   input[type=range]{width:100%}
-  .row{display:flex;align-items:center;gap:10px}
-  .row input[type=checkbox]{width:20px;height:20px}
-  .sizeval{font-weight:800;color:#D9F24F}
-  button{width:100%;background:#D9F24F;color:#111;border:0;border-radius:12px;padding:15px;font-size:1.15rem;font-weight:800;cursor:pointer;font-family:inherit}
-  button:disabled{opacity:.5;cursor:wait}
-  .ghost{background:#22222c;color:#fff;font-size:.95rem;padding:10px;margin-top:10px}
-  #status{margin-top:16px;padding:14px;border-radius:10px;display:none;font-size:.95rem;line-height:1.7}
+  input[type=checkbox]{width:18px;height:18px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+  .btn{background:#D9F24F;color:#111;border:0;border-radius:10px;padding:11px 18px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .btn.ghost{background:#22222c;color:#fff;font-weight:600}
+  .btn.danger{background:#3a1414;color:#ff9a9a;border:1px solid #7a2b2b;font-weight:600}
+  .btn.sm{padding:6px 10px;font-size:.85rem;border-radius:8px}
+  .hint{font-size:.83rem;color:#9a9aa5;margin-top:6px;line-height:1.7}
+  .warn{font-size:.85rem;color:#ffb84d;line-height:1.7}
+  #status{margin-top:14px;padding:14px;border-radius:10px;display:none;font-size:.95rem;line-height:1.8}
   #status.ok{display:block;background:#12351c;border:1px solid #2c6b3f}
   #status.err{display:block;background:#3a1414;border:1px solid #7a2b2b}
-  .hint{font-size:.85rem;color:#9a9aa5;margin-top:6px;line-height:1.7}
-  .site-link{display:inline-block;margin-top:14px;color:#D9F24F}
+  .savebar{position:fixed;bottom:0;left:0;right:0;background:#101016f2;border-top:1px solid #262633;padding:12px 16px;z-index:50}
+  .savebar-in{max-width:980px;margin:0 auto;display:flex;gap:10px;align-items:center}
+  .savebar .btn{flex:1}
+  .vrow{background:#0f0f16;border:1px solid #2a2a35;border-radius:12px;padding:12px;margin-bottom:10px}
+  .vrow .vhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .vrow .vhead b{flex:1;min-width:120px;font-size:.95rem}
+  .vrow .vhead .vid{font-family:monospace;font-size:.8rem;color:#9a9aa5;direction:ltr}
+  .chips{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+  .chips label{display:flex;align-items:center;gap:6px;margin:0;font-size:.85rem;color:#c9c9d4}
+  .mp3tag{font-size:.78rem;padding:2px 8px;border-radius:99px;background:#12351c;color:#7ee2a0}
+  .mp3tag.no{background:#3a1414;color:#ff9a9a}
+  .color-row{display:flex;align-items:center;gap:10px;margin:10px 0}
+  .color-row label{margin:0;flex:1}
+  .color-row code{color:#9a9aa5;font-size:.8rem;direction:ltr}
+  .stat{font-size:.9rem;color:#c9c9d4}
+  .stat b{color:#D9F24F}
+  .toggle-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #22222c}
+  .toggle-row:last-child{border-bottom:0}
+  .toggle-row label{margin:0;flex:1}
+  .toggle-row small{display:block;color:#9a9aa5;font-size:.82rem}
+  a{color:#D9F24F}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>لوحة تحكم موقع مزازيك</h1>
-  <p class="sub">غيّر من هنا، دوس حفظ وانشر، واستنى دقيقتين وحدّث الموقع.</p>
+<header>
+  <div class="head-in">
+    <h1>لوحة تحكم مزازيك <small>تحكم كامل في الموقع — التغييرات بتنشر على GitHub Pages</small></h1>
+    <button class="btn ghost" id="loadBtn" type="button">تحميل القيم الحالية</button>
+    <a class="btn ghost" href="https://osamafwz.github.io/mazazeek/" target="_blank" style="text-decoration:none">فتح الموقع</a>
+  </div>
+</header>
 
+<div class="wrap">
   <div class="card">
     <h2>الدخول</h2>
-    <label>توكن GitHub (بيتحفظ في متصفحك بس، مش بيتبعت لحد)</label>
+    <p class="desc">التوكن بيتحفظ في متصفحك بس، ومش بيتبعت لأي حد غير GitHub وقت النشر.</p>
+    <label>توكن GitHub (mazazeek-deploy)</label>
     <input type="password" id="token" placeholder="الصق التوكن هنا">
-    <p class="hint">التوكن اللي عملته باسم mazazeek-deploy من إعدادات GitHub. من غيره مش هينفع النشر.</p>
-    <button class="ghost" id="loadBtn" type="button">تحميل القيم الحالية من الموقع</button>
+    <p class="stat" id="tokenState">الحالة: <b>لم يتم التحميل بعد</b></p>
   </div>
 
-  <div class="card">
-    <h2>الجملة اللي فوق العنوان</h2>
-    <label>السطر الأول</label>
-    <input type="text" id="k1" value="مزازيك MAZAZEEK">
-    <div class="row" style="margin-top:10px">
-      <input type="checkbox" id="klogo" checked>
-      <label style="margin:0" for="klogo">حط اللوجو بين الكلمتين</label>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-pane="hero" type="button">الرئيسية</button>
+    <button class="tab" data-pane="videos" type="button">الفيديوهات</button>
+    <button class="tab" data-pane="playlists" type="button">قوائم التشغيل</button>
+    <button class="tab" data-pane="colors" type="button">الألوان</button>
+    <button class="tab" data-pane="texts" type="button">النصوص والأقسام</button>
+    <button class="tab" data-pane="settings" type="button">الإعدادات</button>
+  </div>
+
+  <!-- ===== HERO ===== -->
+  <div class="pane on" id="pane-hero">
+    <div class="card">
+      <h2>الجملة اللي فوق العنوان</h2>
+      <label>السطر الأول</label>
+      <input type="text" id="k1" value="مزازيك MAZAZEEK">
+      <div style="margin-top:10px"><label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" id="klogo" checked> حط اللوجو بين الكلمتين</label></div>
+      <label>السطر الثاني</label>
+      <input type="text" id="k2" value="الصفحة الرسمية لقناة مزازيك على يوتيوب">
+      <label>حجم الجملة: <b style="color:#D9F24F" id="sizeVal">3</b> ضعف</label>
+      <input type="range" id="ksize" min="1" max="5" step="0.5" value="3">
     </div>
-    <label>السطر الثاني</label>
-    <input type="text" id="k2" value="الصفحة الرسمية لقناة مزازيك على يوتيوب">
-    <label>حجم الجملة: <span class="sizeval" id="sizeVal">3</span> ضعف</label>
-    <input type="range" id="ksize" min="1" max="5" step="0.5" value="3">
-  </div>
-
-  <div class="card">
-    <h2>العنوان الكبير</h2>
-    <label>العنوان (سطر لكل سطر، أول كلمة في السطر الثاني بتبقى بالليموني)</label>
-    <textarea id="title">موسيقى عربية
+    <div class="card">
+      <h2>العنوان الكبير والوصف</h2>
+      <label>العنوان (سطر لكل سطر — أول كلمة في السطر التاني بتبقى بالليموني)</label>
+      <textarea id="title">موسيقى عربية
 بروح جديدة</textarea>
-    <label>السطر اللي تحت العنوان</label>
-    <textarea id="lead">أجمل الأغاني والموسيقى العربية بروح جديدة — استمع وحمّل بجودة عالية.</textarea>
+      <label>السطر اللي تحت العنوان</label>
+      <textarea id="lead">ألحان خالدة من سيد درويش وأم كلثوم وعمر خيرت، بتوزيعات سيمفونية وريمكسات عصرية. شاهدها هنا بمشغّل يوتيوب نفسه، وحمّل أي أغنية MP3 بجودة 192K.</textarea>
+      <div class="grid2">
+        <div><label>زر 1 في الواجهة</label><input type="text" id="btn1" value="شاهد الفيديو المميز"></div>
+        <div><label>زر 2 في الواجهة</label><input type="text" id="btn2" value="تصفح قوائم التشغيل"></div>
+      </div>
+      <label>سطر الإحصائيات تحت الأزرار</label>
+      <div class="grid2">
+        <div><label>عدد الفيديوهات</label><input type="number" id="metaCount" value="59"></div>
+        <div><label>المشتركين</label><input type="text" id="metaSubs" value="3.99K"></div>
+      </div>
+      <label>الأكثر مشاهدة (نص)</label>
+      <input type="text" id="metaTop" value="الضوء الشارد — 166K مشاهدة">
+    </div>
+    <div class="card">
+      <h2>الفيديو المميز (المشغّل الكبير)</h2>
+      <p class="desc">اختار الفيديو اللي يظهر في المشغّل الكبير فوق، وعدّل النصوص اللي تحته.</p>
+      <label>الفيديو المميز</label>
+      <select id="featSelect"></select>
+      <label>الكلمة اللي فوق العنوان</label>
+      <input type="text" id="featKicker" value="الفيديو المميز — الأكثر مشاهدة على القناة">
+      <label>عنوان الفيديو المميز</label>
+      <input type="text" id="featTitle" value="الضوء الشارد">
+      <label>الفنان</label>
+      <input type="text" id="featArtist" value="ياسر عبد الرحمن">
+      <label>الوصف تحت الفيديو المميز</label>
+      <textarea id="featLead">توزيع ريمكس جديد لموسيقى «الضوء الشارد» — العمل الأكثر مشاهدة على قناة مزازيك. دوس زر التشغيل الأحمر في المشغّل وهيشتغل هنا على طول، والمشاهدة بتتحسب على يوتيوب.</textarea>
+    </div>
   </div>
 
-  <button id="saveBtn" type="button">احفظ وانشر على الموقع</button>
+  <!-- ===== VIDEOS ===== -->
+  <div class="pane" id="pane-videos">
+    <div class="card">
+      <h2>الفيديوهات <span class="stat" id="vidCount"></span></h2>
+      <p class="desc">أول 6 فيديوهات في القائمة بيظهروا في صف «أحدث الإصدارات». صف «الأكثر مشاهدة» بيتحدد تلقائياً من أرقام المشاهدات. الترتيب هنا هو ترتيب ظهورهم في الموقع.</p>
+      <input type="text" id="vidFilter" placeholder="ابحث في الفيديوهات...">
+    </div>
+    <div class="card">
+      <h2>إضافة فيديو جديد</h2>
+      <label>رابط يوتيوب أو الـ ID</label>
+      <input type="text" id="nvUrl" placeholder="مثال: https://www.youtube.com/watch?v=XXXX أو XXXX">
+      <div class="grid2">
+        <div><label>عنوان الفيديو</label><input type="text" id="nvTitle"></div>
+        <div><label>الفنان / صاحب العمل</label><input type="text" id="nvArtist"></div>
+        <div><label>المدة (مثال: 3:20)</label><input type="text" id="nvDur" placeholder="3:20"></div>
+        <div><label>المشاهدات (رقم)</label><input type="number" id="nvViews" value="0"></div>
+      </div>
+      <label>شارة على البطاقة</label>
+      <select id="nvBadge"><option value="">بدون شارة</option><option value="الأحدث">الأحدث</option><option value="الأكثر مشاهدة">الأكثر مشاهدة</option></select>
+      <label>التصنيف (فلتر الستايل)</label>
+      <div class="chips" id="nvStyles"></div>
+      <label>قوائم التشغيل</label>
+      <div class="chips" id="nvCats"></div>
+      <label>ملف MP3 (اختياري — بيترفع على الموقع مع النشر)</label>
+      <input type="file" id="nvMp3" accept="audio/mpeg,.mp3">
+      <p class="hint">لو مرفعتش ملف MP3، زر التحميل مش هيشتغل للفيديو ده. تقدر تطفي زر التحميل من إعدادات الفيديو بعد إضافته.</p>
+      <div style="margin-top:12px"><button class="btn" id="addVideoBtn" type="button">إضافة الفيديو للقائمة</button></div>
+    </div>
+    <div id="videoList"></div>
+  </div>
+
+  <!-- ===== PLAYLISTS ===== -->
+  <div class="pane" id="pane-playlists">
+    <div class="card">
+      <h2>قوائم التشغيل</h2>
+      <p class="desc">غيّر أسماء القوائم من هنا. إضافة فيديو لقائمة أو حذفه منها بيتم من تبويب الفيديوهات. العدد بيتحسب تلقائياً.</p>
+      <div id="catList"></div>
+    </div>
+  </div>
+
+  <!-- ===== COLORS ===== -->
+  <div class="pane" id="pane-colors">
+    <div class="card">
+      <h2>ألوان الموقع</h2>
+      <p class="desc">اللون الليموني هو لون التمييز في الموقع كله (الأزرار والعناوين والروابط).</p>
+      <div id="colorList"></div>
+      <div style="margin-top:14px"><button class="btn ghost" id="resetColors" type="button">إرجاع الألوان الأصلية</button></div>
+    </div>
+  </div>
+
+  <!-- ===== TEXTS ===== -->
+  <div class="pane" id="pane-texts">
+    <div class="card">
+      <h2>البحث</h2>
+      <label>النص اللي جوه صندوق البحث</label>
+      <input type="text" id="searchPh" value="دوّر باسم الأغنية أو الفنان… (مثال: أم كلثوم، عمر خيرت، ريمكس)">
+    </div>
+    <div class="card">
+      <h2>عناوين الأقسام</h2>
+      <div class="grid2">
+        <div><label>قوائم التشغيل (الجزء الأول)</label><input type="text" id="hCats1" value="قوائم التشغيل"></div>
+        <div><label>قوائم التشغيل (الجزء الذهبي)</label><input type="text" id="hCats2" value="حسب التصنيف"></div>
+        <div><label>أحدث (الجزء الأول)</label><input type="text" id="hLatest1" value="أحدث"></div>
+        <div><label>أحدث (الجزء الذهبي)</label><input type="text" id="hLatest2" value="الإصدارات"></div>
+        <div><label>الأكثر (الجزء الأول)</label><input type="text" id="hPop1" value="الأكثر"></div>
+        <div><label>الأكثر (الجزء الذهبي)</label><input type="text" id="hPop2" value="مشاهدة"></div>
+      </div>
+      <label>عنوان قسم كل الفيديوهات</label>
+      <input type="text" id="hVideos" value="">
+      <label>الفقرة اللي تحت عنوان كل الفيديوهات</label>
+      <textarea id="videosIntro" style="min-height:110px"></textarea>
+    </div>
+    <div class="card">
+      <h2>قسم الاشتراك (CTA)</h2>
+      <label>العنوان</label>
+      <input type="text" id="ctaTitle" value="">
+      <label>النص</label>
+      <textarea id="ctaText"></textarea>
+    </div>
+    <div class="card">
+      <h2>الفوتر (آخر الصفحة)</h2>
+      <label>السطر الأول</label>
+      <input type="text" id="foot1" value="مزازيك Mazazeek — موسيقى عربية بروح جديدة">
+      <label>السطر الثاني</label>
+      <input type="text" id="foot2" value="جميع الفيديوهات من قناة مزازيك على يوتيوب • آخر تحديث للمحتوى: 10 ديسمبر 2026">
+    </div>
+  </div>
+
+  <!-- ===== SETTINGS ===== -->
+  <div class="pane" id="pane-settings">
+    <div class="card">
+      <h2>إظهار / إخفاء</h2>
+      <div class="toggle-row"><label>أزرار تحميل MP3 تحت كل فيديو<small>لو طفيتها، مفيش زر تحميل هيظهر خالص</small></label><input type="checkbox" id="tMp3" checked></div>
+      <div class="toggle-row"><label>صف «أحدث الإصدارات»<small>أول 6 فيديوهات</small></label><input type="checkbox" id="tLatest" checked></div>
+      <div class="toggle-row"><label>صف «الأكثر مشاهدة»<small>أعلى 6 فيديوهات مشاهدة</small></label><input type="checkbox" id="tPopular" checked></div>
+      <div class="toggle-row"><label>قسم قوائم التشغيل<small>الخمس قوائم والتشغيل الكلي</small></label><input type="checkbox" id="tCats" checked></div>
+      <div class="toggle-row"><label>قسم الاشتراك (CTA)<small>البانر اللي قبل الفوتر</small></label><input type="checkbox" id="tCta" checked></div>
+      <div class="toggle-row"><label>شريط المشغّل السفلي<small>الشريط الثابت اللي تحت وفيه زر البلوتوث</small></label><input type="checkbox" id="tBar" checked></div>
+    </div>
+    <div class="card">
+      <h2>خطر</h2>
+      <p class="warn">حذف فيديو من تبويب الفيديوهات بيشيله من الموقع ومن قوائم التشغيل، لكن ملف الـ MP3 بتاعه بيفضل على السيرفر (مفيش ضرر). لو عايز ترجع فيديو اتحذف، ضيفه تاني من نفس التبويب.</p>
+    </div>
+  </div>
+
   <div id="status"></div>
-  <a class="site-link" href="https://osamafwz.github.io/mazazeek/" target="_blank">فتح الموقع ←</a>
+</div>
+
+<div class="savebar">
+  <div class="savebar-in">
+    <button class="btn" id="saveBtn" type="button">احفظ وانشر على الموقع</button>
+    <span class="stat" id="saveState"></span>
+  </div>
 </div>
 
 <script>
-const REPO = "osamafwz/mazazeek";
-const BRANCH = "main";
+"use strict";
+const REPO = "osamafwz/mazazeek", BRANCH = "main";
 const $ = id => document.getElementById(id);
-const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const escA = s => esc(s).replace(/"/g,"&quot;");
+const fmtViews = n => Number(n||0).toLocaleString("en-US");
+const parseViews = s => parseInt(String(s||"").replace(/[^\d]/g,""),10) || 0;
 const LOGO_IMG = '<img src="assets/mazazeek-logo.png" alt="شعار مزازيك">';
+const STYLE_FILTERS = [["tarab","طرب وكلاسيك"],["remix","ريمكس وهاوس"],["symphonic","سيمفوني"],["flamenco","فلامنكو"]];
+const DEFAULT_COLORS = {"--bg":"#07070C","--bg2":"#0B0B13","--panel":"#12121D","--panel2":"#181826","--ink":"#F7F7F2","--soft":"#C6C6D4","--muted":"#8E8EA3","--lime":"#D9F24F","--lime-deep":"#AEC92B","--lime-ink":"#141603","--violet":"#7C3AED","--violet2":"#A855F7"};
+const COLOR_LABELS = {"--bg":"خلفية الموقع","--bg2":"خلفية الفوتر","--panel":"خلفية البطاقات","--panel2":"خلفية ثانوية","--ink":"لون النص الرئيسي","--soft":"لون النص العادي","--muted":"لون النص الباهت","--lime":"اللون المميز (ليموني)","--lime-deep":"الليموني الغامق","--lime-ink":"نص على الليموني","--violet":"البنفسجي","--violet2":"البنفسجي الفاتح"};
+
+let rawHTML = "", sha = "", videos = [], cats = [], plMap = {}, colors = {...DEFAULT_COLORS}, mp3Set = new Set(), pendingMp3 = null, pendingMp3Id = null;
 
 $("token").value = localStorage.getItem("mz_token") || "";
 $("token").addEventListener("input", e => localStorage.setItem("mz_token", e.target.value));
 $("ksize").addEventListener("input", e => $("sizeVal").textContent = e.target.value);
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
+  document.querySelectorAll(".pane").forEach(x => x.classList.remove("on"));
+  t.classList.add("on"); $("pane-" + t.dataset.pane).classList.add("on");
+}));
+$("vidFilter").addEventListener("input", renderVideos);
+$("nvMp3").addEventListener("change", e => { pendingMp3 = e.target.files[0] || null; });
 
-function showStatus(ok, html){
-  const s = $("status");
-  s.className = ok ? "ok" : "err";
-  s.innerHTML = html;
-}
+function showStatus(ok, html){ const s = $("status"); s.className = ok ? "ok" : "err"; s.innerHTML = html; }
+function b64(str){ return btoa(unescape(encodeURIComponent(str))); }
+function unb64(str){ return decodeURIComponent(escape(atob(str.replace(/\n/g,"")))); }
 
 async function gh(method, path, body){
-  const r = await fetch("https://api.github.com" + path, {
-    method,
-    headers: {
-      "Authorization": "Bearer " + $("token").value.trim(),
-      "Accept": "application/vnd.github+json",
-      "Content-Type": "application/json"
-    },
-    body: body ? JSON.stringify(body) : undefined
-  });
+  const r = await fetch("https://api.github.com" + path, { method,
+    headers: {"Authorization":"Bearer " + $("token").value.trim(),"Accept":"application/vnd.github+json","Content-Type":"application/json"},
+    body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
   if(!r.ok) throw new Error((j && j.message) || ("HTTP " + r.status));
   return j;
 }
 
-function b64(str){ return btoa(unescape(encodeURIComponent(str))); }
-function unb64(str){ return decodeURIComponent(escape(atob(str.replace(/\n/g,"")))); }
-
+/* ---------- load ---------- */
 $("loadBtn").addEventListener("click", async () => {
   try{
     $("loadBtn").disabled = true;
+    $("tokenState").innerHTML = "الحالة: <b>جاري التحميل...</b>";
     const res = await fetch("https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/index.html");
     if(!res.ok) throw new Error("مش قادر أقرا الموقع دلوقتي");
-    const html = await res.text();
-    const km = html.match(/<p class="hero-kicker">([\s\S]*?)<\/p>/);
-    if(km){
-      const inner = km[1];
-      $("klogo").checked = inner.includes("mazazeek-logo.png");
-      const txt = inner.replace(/<img[^>]*>/g, " ").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-      const parts = txt.split(" — ");
-      $("k1").value = parts[0] || txt;
-      $("k2").value = parts[1] || "";
+    rawHTML = await res.text();
+    const doc = new DOMParser().parseFromString(rawHTML, "text/html");
+    const txt = sel => { const el = doc.querySelector(sel); return el ? el.textContent.trim() : ""; };
+    const htmlOf = sel => { const el = doc.querySelector(sel); return el ? el.innerHTML : ""; };
+
+    // hero
+    const kicker = doc.querySelector(".hero-kicker");
+    if(kicker){
+      $("klogo").checked = kicker.innerHTML.includes("mazazeek-logo.png");
+      const parts = kicker.innerHTML.split(/<br\s*\/?>/i);
+      const t1 = (parts[0]||"").replace(/<img[^>]*>/g," ").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
+      $("k1").value = t1;
+      $("k2").value = (parts[1]||"").replace(/<[^>]+>/g,"").trim();
     }
-    const tm = html.match(/<h1 class="hero-title">([\s\S]*?)<\/h1>/);
-    if(tm) $("title").value = tm[1].replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").trim();
-    const lm = html.match(/<p class="hero-lead">([\s\S]*?)<\/p>/);
-    if(lm) $("lead").value = lm[1].replace(/<[^>]+>/g, "").trim();
-    const sm = html.match(/\.hero-kicker\{[^}]*font-size:clamp\([^,]+,[^,]+,([\d.]+)rem\)/);
+    const sm = rawHTML.match(/\.hero-kicker\{[^}]*font-size:clamp\([^,]+,[^,]+,([\d.]+)rem\)/);
     if(sm){ $("ksize").value = sm[1]; $("sizeVal").textContent = sm[1]; }
-    showStatus(true, "تم تحميل القيم الحالية من الموقع.");
-  }catch(e){ showStatus(false, "خطأ: " + esc(e.message)); }
+    const titleEl = doc.querySelector(".hero-title");
+    if(titleEl) $("title").value = titleEl.innerHTML.replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g,"").trim();
+    $("lead").value = txt(".hero-lead");
+    const btns = doc.querySelectorAll(".hero-actions a");
+    if(btns[0]) $("btn1").value = btns[0].textContent.trim();
+    if(btns[1]) $("btn2").value = btns[1].textContent.trim();
+    const meta = doc.querySelector(".hero-meta");
+    if(meta){
+      const b = meta.querySelectorAll("b");
+      if(b[0]) $("metaCount").value = parseViews(b[0].textContent);
+      if(b[1]) $("metaSubs").value = b[1].textContent.trim();
+      if(b[2]) $("metaTop").value = b[2].textContent.trim();
+    }
+    // featured
+    const featSlot = doc.querySelector(".feat-slot");
+    const featId = featSlot ? featSlot.getAttribute("data-yt") : "";
+    $("featKicker").value = txt("#featKicker");
+    $("featTitle").value = txt("#featTitle");
+    $("featArtist").value = txt("#featArtist");
+    $("featLead").value = txt("#featLead");
+    // colors
+    const rootM = rawHTML.match(/:root\{([\s\S]*?)\}/);
+    colors = {...DEFAULT_COLORS};
+    if(rootM) Object.keys(colors).forEach(k => { const m = rootM[1].match(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + "\\s*:\\s*([^;]+);")); if(m) colors[k] = m[1].trim(); });
+    buildColors();
+    // playlists
+    const catsM = rawHTML.match(/var PL_CATS=\[([\s\S]*?)\];/);
+    cats = [];
+    if(catsM){ const re = /\{key:'([^']+)',name:'([^']+)'\}/g; let m; while((m = re.exec(catsM[1]))) cats.push({key:m[1], name:m[2]}); }
+    if(!cats.length) cats = [{key:"sharqi",name:"شرقي"},{key:"films",name:"أفلام"},{key:"series",name:"مسلسلات"},{key:"umm",name:"أم كلثوم"},{key:"omar",name:"عمر خيرت"}];
+    const mapM = rawHTML.match(/var PL_MAP=\{([\s\S]*?)\n\};/);
+    plMap = {};
+    if(mapM){ const re = /'([^']+)':\[([^\]]*)\]/g; let m; while((m = re.exec(mapM[1]))){ plMap[m[1]] = (m[2].match(/'([^']+)'/g)||[]).map(s => s.replace(/'/g,"")); } }
+    buildCats(); buildNvPickers();
+    // videos
+    videos = [];
+    doc.querySelectorAll("#vgrid .vcard").forEach(card => {
+      const id = (card.querySelector(".player-slot")||{}).getAttribute?.("data-yt") || "";
+      const metaSpans = card.querySelectorAll(".vmeta span");
+      const dur = metaSpans[0] ? metaSpans[0].textContent.replace("المدة","").trim() : "";
+      const views = metaSpans[1] ? parseViews(metaSpans[1].textContent) : 0;
+      videos.push({
+        id, title: txt.call ? (card.querySelector("h3")||{}).textContent?.trim() || "" : "",
+        artist: (card.querySelector(".artist")||{}).textContent?.trim() || "",
+        dur, views,
+        styles: (card.getAttribute("data-cat")||"").split(/\s+/).filter(Boolean),
+        badge: (card.querySelector(".badge")||{}).textContent?.trim() || "",
+        cats: (plMap[id]||[]).slice(),
+        hasMp3: !!card.querySelector(".dl-btn")
+      });
+    });
+    $("vidCount").textContent = "— " + videos.length + " فيديو";
+    const sel = $("featSelect");
+    sel.innerHTML = videos.map(v => `<option value="${escA(v.id)}">${esc(v.title)}</option>`).join("");
+    if(featId) sel.value = featId;
+    renderVideos();
+    // texts
+    const vs = doc.querySelector("#vsearch"); if(vs) $("searchPh").value = vs.getAttribute("placeholder") || "";
+    const h2s = doc.querySelectorAll("h2");
+    const grabH2 = (re) => { for(const h of h2s){ if(re.test(h.textContent)) return h; } return null; };
+    const hc = grabH2(/قوائم التشغيل/);
+    if(hc){ const sp = hc.querySelector(".gold"); $("hCats1").value = hc.childNodes[0]?.textContent?.trim() || ""; $("hCats2").value = sp ? sp.textContent.trim() : ""; }
+    const hl = grabH2(/أحدث/);
+    if(hl){ const sp = hl.querySelector(".gold"); $("hLatest1").value = hl.childNodes[0]?.textContent?.trim() || ""; $("hLatest2").value = sp ? sp.textContent.trim() : ""; }
+    const hp = grabH2(/الأكثر/);
+    if(hp){ const sp = hp.querySelector(".gold"); $("hPop1").value = hp.childNodes[0]?.textContent?.trim() || ""; $("hPop2").value = sp ? sp.textContent.trim() : ""; }
+    const vsec = doc.querySelector("#videos");
+    if(vsec){
+      const vh = vsec.querySelector("h2"); if(vh) $("hVideos").value = vh.textContent.replace(/\s+/g," ").trim();
+      const vp = vsec.querySelector("p"); if(vp) $("videosIntro").value = vp.textContent.trim();
+    }
+    const cta = doc.querySelector("#subscribe");
+    if(cta){ const h = cta.querySelector("h2"); if(h) $("ctaTitle").value = h.textContent.trim(); const p = cta.querySelector("p"); if(p) $("ctaText").value = p.textContent.trim(); }
+    const foot = doc.querySelector("footer");
+    if(foot){ const ps = foot.querySelectorAll("p"); if(ps[0]) $("foot1").value = ps[0].textContent.trim(); if(ps[1]) $("foot2").value = ps[1].textContent.trim(); }
+    // toggles from existing admin style block
+    const ab = rawHTML.match(/<style id="mz-admin">([\s\S]*?)<\/style>/);
+    const abTxt = ab ? ab[1] : "";
+    $("tMp3").checked = !abTxt.includes("hide-mp3");
+    $("tLatest").checked = !abTxt.includes("hide-latest");
+    $("tPopular").checked = !abTxt.includes("hide-popular");
+    $("tCats").checked = !abTxt.includes("hide-cats");
+    $("tCta").checked = !abTxt.includes("hide-cta");
+    $("tBar").checked = !abTxt.includes("hide-bar");
+    // mp3 listing (needs token)
+    if($("token").value.trim()){
+      try{ const list = await gh("GET", "/repos/" + REPO + "/contents/mp3?ref=" + BRANCH);
+        mp3Set = new Set((Array.isArray(list) ? list : []).map(f => f.name.replace(/\.mp3$/,""))); renderVideos();
+      }catch(e){ /* ignore */ }
+    }
+    $("tokenState").innerHTML = "الحالة: <b>تم التحميل — " + videos.length + " فيديو</b>";
+    showStatus(true, "تم تحميل القيم الحالية من الموقع. عدّل اللي عايزه ودوس «احفظ وانشر».");
+  }catch(e){ showStatus(false, "خطأ: " + esc(e.message)); $("tokenState").innerHTML = "الحالة: <b>فشل التحميل</b>"; }
   $("loadBtn").disabled = false;
 });
 
+/* ---------- builders ---------- */
+function buildColors(){
+  $("colorList").innerHTML = Object.keys(colors).map(k =>
+    `<div class="color-row"><input type="color" data-k="${k}" value="${/^#[0-9a-fA-F]{6}$/.test(colors[k]) ? colors[k] : "#000000"}"><label>${COLOR_LABELS[k]||k}</label><code>${k} = ${esc(colors[k])}</code></div>`).join("");
+  $("colorList").querySelectorAll("input[type=color]").forEach(inp => inp.addEventListener("input", e => { colors[e.target.dataset.k] = e.target.value; e.target.nextElementSibling.nextElementSibling.textContent = e.target.dataset.k + " = " + e.target.value; }));
+}
+$("resetColors").addEventListener("click", () => { colors = {...DEFAULT_COLORS}; buildColors(); showStatus(true, "رجّعت الألوان الأصلية — لسه لازم تدوس «احفظ وانشر»."); });
+
+function buildCats(){
+  $("catList").innerHTML = cats.map((c,i) => {
+    const n = videos.filter(v => v.cats.includes(c.key)).length;
+    return `<div class="grid2"><div><label>اسم القائمة (${esc(c.key)}) — ${n} فيديو</label><input type="text" data-cat="${i}" value="${escA(c.name)}"></div></div>`;
+  }).join("");
+  $("catList").querySelectorAll("input").forEach(inp => inp.addEventListener("input", e => { cats[+e.target.dataset.cat].name = e.target.value; }));
+}
+function buildNvPickers(){
+  $("nvStyles").innerHTML = STYLE_FILTERS.map(([k,n]) => `<label><input type="checkbox" value="${k}"> ${n}</label>`).join("");
+  $("nvCats").innerHTML = cats.map(c => `<label><input type="checkbox" value="${c.key}"> ${esc(c.name)}</label>`).join("");
+}
+
+function renderVideos(){
+  const q = ($("vidFilter").value||"").trim();
+  const norm = s => s.replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[\u064B-\u0652\u0640]/g,"");
+  const list = $("videoList");
+  list.innerHTML = "";
+  videos.forEach((v,i) => {
+    if(q && !norm(v.title + " " + v.artist).includes(norm(q))) return;
+    const row = document.createElement("div");
+    row.className = "vrow";
+    const mp3Known = mp3Set.size > 0;
+    const mp3Tag = v.hasMp3 ? `<span class="mp3tag">MP3 ✓</span>` : (mp3Known ? `<span class="mp3tag no">مفيش MP3</span>` : "");
+    row.innerHTML = `
+      <div class="vhead"><b>#${i+1} — ${esc(v.title)}</b>${mp3Tag}<span class="vid">${esc(v.id)}</span></div>
+      <div class="grid2" style="margin-top:8px">
+        <div><label>العنوان</label><input type="text" data-f="title" value="${escA(v.title)}"></div>
+        <div><label>الفنان</label><input type="text" data-f="artist" value="${escA(v.artist)}"></div>
+        <div><label>المدة</label><input type="text" data-f="dur" value="${escA(v.dur)}"></div>
+        <div><label>المشاهدات</label><input type="number" data-f="views" value="${v.views}"></div>
+      </div>
+      <label>شارة</label>
+      <select data-f="badge"><option value="">بدون شارة</option><option value="الأحدث"${v.badge==="الأحدث"?" selected":""}>الأحدث</option><option value="الأكثر مشاهدة"${v.badge==="الأكثر مشاهدة"?" selected":""}>الأكثر مشاهدة</option></select>
+      <label>التصنيف (فلتر الستايل)</label>
+      <div class="chips">${STYLE_FILTERS.map(([k,n]) => `<label><input type="checkbox" data-f="style" value="${k}"${v.styles.includes(k)?" checked":""}> ${n}</label>`).join("")}</div>
+      <label>قوائم التشغيل</label>
+      <div class="chips">${cats.map(c => `<label><input type="checkbox" data-f="cat" value="${c.key}"${v.cats.includes(c.key)?" checked":""}> ${esc(c.name)}</label>`).join("")}</div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <label style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" data-f="hasMp3"${v.hasMp3?" checked":""}> إظهار زر تحميل MP3</label>
+        <span style="flex:1"></span>
+        <button class="btn ghost sm" data-act="up" type="button">↑ فوق</button>
+        <button class="btn ghost sm" data-act="down" type="button">↓ تحت</button>
+        <button class="btn danger sm" data-act="del" type="button">حذف الفيديو</button>
+      </div>`;
+    row.querySelectorAll("[data-f]").forEach(inp => inp.addEventListener("change", () => {
+      const f = inp.dataset.f;
+      if(f === "title") v.title = inp.value;
+      else if(f === "artist") v.artist = inp.value;
+      else if(f === "dur") v.dur = inp.value;
+      else if(f === "views") v.views = parseInt(inp.value,10) || 0;
+      else if(f === "badge") v.badge = inp.value;
+      else if(f === "hasMp3") v.hasMp3 = inp.checked;
+      else if(f === "style") v.styles = [...row.querySelectorAll('[data-f="style"]:checked')].map(x => x.value);
+      else if(f === "cat") v.cats = [...row.querySelectorAll('[data-f="cat"]:checked')].map(x => x.value);
+    }));
+    row.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
+      const a = b.dataset.act;
+      if(a === "del"){ if(confirm("تحذف «" + v.title + "» من الموقع؟")){ videos.splice(i,1); renderVideos(); } }
+      else if(a === "up" && i > 0){ [videos[i-1], videos[i]] = [videos[i], videos[i-1]]; renderVideos(); }
+      else if(a === "down" && i < videos.length-1){ [videos[i+1], videos[i]] = [videos[i], videos[i+1]]; renderVideos(); }
+    }));
+    list.appendChild(row);
+  });
+  if(!list.children.length) list.innerHTML = "<p class='hint'>مفيش فيديوهات مطابقة للبحث.</p>";
+}
+
+$("addVideoBtn").addEventListener("click", () => {
+  const url = $("nvUrl").value.trim();
+  const m = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/) || url.match(/^([A-Za-z0-9_-]{6,})$/);
+  const id = m ? m[1] : "";
+  if(!id){ alert("حط رابط يوتيوب صحيح أو الـ ID."); return; }
+  if(videos.some(v => v.id === id)){ alert("الفيديو ده موجود أصلاً في القائمة."); return; }
+  const title = $("nvTitle").value.trim();
+  if(!title){ alert("اكتب عنوان الفيديو."); return; }
+  const styles = [...$("nvStyles").querySelectorAll("input:checked")].map(x => x.value);
+  const vcats = [...$("nvCats").querySelectorAll("input:checked")].map(x => x.value);
+  videos.unshift({ id, title, artist: $("nvArtist").value.trim(), dur: $("nvDur").value.trim() || "0:00",
+    views: parseInt($("nvViews").value,10)||0, styles, badge: $("nvBadge").value, cats: vcats, hasMp3: !!pendingMp3 });
+  if(pendingMp3){ pendingMp3Id = id; }
+  ["nvUrl","nvTitle","nvArtist","nvDur"].forEach(x => $(x).value = "");
+  $("nvViews").value = "0"; $("nvBadge").value = ""; $("nvMp3").value = "";
+  $("nvStyles").querySelectorAll("input").forEach(x => x.checked = false);
+  $("nvCats").querySelectorAll("input").forEach(x => x.checked = false);
+  renderVideos();
+  showStatus(true, "اتضاف «" + esc(title) + "» في أول القائمة — لسه لازم تدوس «احفظ وانشر»" + (pendingMp3 ? " (وملف الـ MP3 هيترفع مع النشر)." : " (من غير ملف MP3 — زر التحميل مطفي للفيديو ده)."));
+});
+
+$("featSelect").addEventListener("change", e => {
+  const v = videos.find(x => x.id === e.target.value);
+  if(!v) return;
+  $("featTitle").value = v.title.split("|")[0].trim();
+  $("featArtist").value = v.artist;
+});
+
+/* ---------- card template ---------- */
+const DL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>';
+function cardHTML(v){
+  const full = escA(v.title + (v.artist ? " | " + v.artist : ""));
+  const badge = v.badge ? `\n            <span class="badge">${esc(v.badge)}</span>` : "";
+  const dl = v.hasMp3 ? `\n            <a class="dl-btn" href="mp3/${v.id}.mp3" download target="_blank" rel="noopener" dir="ltr">${DL_SVG}<span>Download MP3</span></a>` : "";
+  return `
+        <article class="vcard" data-cat="${escA(v.styles.join(" "))}">
+          <div class="player-slot" data-yt="${v.id}">
+            <iframe class="player-frame" src="https://www.youtube.com/embed/${v.id}?autoplay=0&rel=0&playsinline=1&enablejsapi=1" title="تشغيل: ${full}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          </div>
+          <div class="vbody">${badge}
+            <h3>${esc(v.title)}</h3>
+            <p class="artist">${esc(v.artist)}</p>
+            <p class="vmeta"><span>المدة ${esc(v.dur)}</span><span>${fmtViews(v.views)} مشاهدة</span></p>${dl}
+          </div>
+        </article>`;
+}
+
+/* ---------- save ---------- */
 $("saveBtn").addEventListener("click", async () => {
   if(!$("token").value.trim()){ showStatus(false, "الصق توكن GitHub الأول."); return; }
+  if(!rawHTML){ showStatus(false, "دوس «تحميل القيم الحالية» الأول."); return; }
   $("saveBtn").disabled = true;
+  $("saveState").textContent = "جاري النشر...";
   showStatus(true, "جاري النشر... استنى شوية.");
   try{
-    const cur = await gh("GET", "/repos/" + REPO + "/contents/index.html?ref=" + BRANCH);
-    let html = unb64(cur.content);
+    let html = rawHTML;
+    const rep = (re, val) => { if(!re.test(html)) throw new Error("مش لاقي جزء في الصفحة: " + re); html = html.replace(re, val); };
 
-    // kicker
+    // colors
+    const rootM = html.match(/:root\{([\s\S]*?)\}/);
+    if(rootM){ let block = rootM[1]; Object.keys(colors).forEach(k => { block = block.replace(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + "\\s*:\\s*[^;]+;"), k + ":" + colors[k] + ";"); }); html = html.replace(/:root\{[\s\S]*?\}/, ":root{" + block + "}"); }
+
+    // hero kicker
     const n = parseFloat($("ksize").value);
-    const small = (n * 0.6).toFixed(2), vw = (n * 1.8).toFixed(1);
-    html = html.replace(/\.hero-kicker\{[^}]*\}/, '.hero-kicker{color:var(--lime);font-weight:900;font-size:clamp(' + small + 'rem,' + vw + 'vw,' + n + 'rem);letter-spacing:.5px;line-height:1.4}');
+    html = html.replace(/\.hero-kicker\{[^}]*\}/, '.hero-kicker{color:var(--lime);font-weight:900;font-size:clamp(' + (n*0.6).toFixed(2) + 'rem,' + (n*1.8).toFixed(1) + 'vw,' + n + 'rem);letter-spacing:.5px;line-height:1.4}');
     const words = $("k1").value.trim().split(/\s+/);
-    let line1 = $("k1").value.trim();
-    if($("klogo").checked && words.length > 1){
-      line1 = esc(words[0]) + " " + LOGO_IMG + " " + words.slice(1).map(w => '<span dir="ltr">' + esc(w) + '</span>').join(" ");
-    } else if($("klogo").checked){
-      line1 = esc(words[0]) + " " + LOGO_IMG;
-    } else {
-      line1 = words.map(w => /[A-Za-z]/.test(w) ? '<span dir="ltr">' + esc(w) + '</span>' : esc(w)).join(" ");
-    }
-    const kickerHTML = '<p class="hero-kicker">' + line1 + '<br>' + esc($("k2").value.trim()) + '</p>';
-    html = html.replace(/<p class="hero-kicker">[\s\S]*?<\/p>/, kickerHTML);
+    let line1;
+    if($("klogo").checked && words.length > 1) line1 = esc(words[0]) + " " + LOGO_IMG + " " + words.slice(1).map(w => '<span dir="ltr">' + esc(w) + '</span>').join(" ");
+    else if($("klogo").checked) line1 = esc(words[0]) + " " + LOGO_IMG;
+    else line1 = words.map(w => /[A-Za-z]/.test(w) ? '<span dir="ltr">' + esc(w) + '</span>' : esc(w)).join(" ");
+    rep(/<p class="hero-kicker">[\s\S]*?<\/p>/, '<p class="hero-kicker">' + line1 + '<br>' + esc($("k2").value.trim()) + '</p>');
 
-    // hero title: line 1 plain, line 2 first word lime
+    // hero title / lead / buttons / meta
     const tlines = $("title").value.split("\n").map(s => s.trim()).filter(Boolean);
     let titleHTML = "";
-    if(tlines.length === 1){ titleHTML = esc(tlines[0]); }
-    else{
-      const w2 = tlines[1].split(/\s+/);
-      titleHTML = esc(tlines[0]) + "<br><span class=\"lime\">" + esc(w2[0]) + "</span>" + (w2.length > 1 ? " " + esc(w2.slice(1).join(" ")) : "");
-      if(tlines.length > 2) titleHTML += "<br>" + esc(tlines.slice(2).join(" "));
+    if(tlines.length <= 1) titleHTML = esc(tlines[0] || "");
+    else { const w2 = tlines[1].split(/\s+/); titleHTML = esc(tlines[0]) + "<br><span class=\"lime\">" + esc(w2[0]) + "</span>" + (w2.length > 1 ? " " + esc(w2.slice(1).join(" ")) : ""); if(tlines.length > 2) titleHTML += "<br>" + esc(tlines.slice(2).join(" ")); }
+    rep(/<h1 class="hero-title">[\s\S]*?<\/h1>/, '<h1 class="hero-title">' + titleHTML + '</h1>');
+    rep(/<p class="hero-lead">[\s\S]*?<\/p>/, '<p class="hero-lead">' + esc($("lead").value.trim()) + '</p>');
+    rep(/(<div class="hero-actions">\s*<a class="btn lime" href="#featured">)[\s\S]*?(<\/a>)/, "$1" + esc($("btn1").value.trim()) + "$2");
+    rep(/(<a class="btn ghost-l" href="#categories">)[\s\S]*?(<\/a>)/, "$1" + esc($("btn2").value.trim()) + "$2");
+    rep(/<p class="hero-meta">[\s\S]*?<\/p>/, '<p class="hero-meta"><b>' + fmtViews($("metaCount").value) + '</b> فيديو في المكتبة • <b>' + esc($("metaSubs").value.trim()) + '</b> مشترك في القناة • الأكثر مشاهدة: <b>' + esc($("metaTop").value.trim()) + '</b></p>');
+
+    // featured
+    const fv = videos.find(x => x.id === $("featSelect").value) || {id: $("featSelect").value, title: $("featTitle").value, artist: $("featArtist").value};
+    rep(/<div class="player-slot feat-slot" data-yt="[^"]*" data-title="[^"]*" data-artist="[^"]*">/, '<div class="player-slot feat-slot" data-yt="' + fv.id + '" data-title="' + escA(fv.title) + '" data-artist="' + escA(fv.artist) + '">');
+    rep(/(<div class="player-slot feat-slot"[\s\S]{0,500}?)src="https:\/\/www\.youtube\.com\/embed\/[^"?]+/, "$1src=\"https://www.youtube.com/embed/" + fv.id);
+    rep(/<p class="feat-kicker" id="featKicker">[\s\S]*?<\/p>/, '<p class="feat-kicker" id="featKicker">' + esc($("featKicker").value.trim()) + '</p>');
+    rep(/<h2 class="feat-title" id="featTitle">[\s\S]*?<\/h2>/, '<h2 class="feat-title" id="featTitle">' + esc($("featTitle").value.trim()) + '</h2>');
+    rep(/<p class="feat-artist" id="featArtist">[\s\S]*?<\/p>/, '<p class="feat-artist" id="featArtist">' + esc($("featArtist").value.trim()) + '</p>');
+    rep(/<p class="feat-lead" id="featLead">[\s\S]*?<\/p>/, '<p class="feat-lead" id="featLead">' + esc($("featLead").value.trim()) + '</p>');
+    html = html.replace(/(<a class="btn ghost-l" id="featMp3" href="mp3\/)[^"]+/, "$1" + fv.id + ".mp3");
+    html = html.replace(/(<a class="btn ghost-l" id="featYt" href="https:\/\/www\.youtube\.com\/watch\?v=)[^"]+/, "$1" + fv.id);
+
+    // search placeholder
+    html = html.replace(/(<input type="search" id="vsearch" placeholder=")[^"]*(")/, "$1" + escA($("searchPh").value) + "$2");
+
+    // section headings
+    html = html.replace(/(<h2>قوائم التشغيل <span class="gold">)[\s\S]*?(<\/span><\/h2>)/, "$1" + esc($("hCats2").value.trim()) + "$2");
+    html = html.replace(/(<h2>أحدث <span class="gold">)[\s\S]*?(<\/span><\/h2>)/, "$1" + esc($("hLatest2").value.trim()) + "$2");
+    html = html.replace(/(<h2>الأكثر <span class="gold">)[\s\S]*?(<\/span><\/h2>)/, "$1" + esc($("hPop2").value.trim()) + "$2");
+    if($("hCats1").value.trim() !== "قوائم التشغيل") html = html.replace(/<h2>قوائم التشغيل /, "<h2>" + esc($("hCats1").value.trim()) + " ");
+    if($("hLatest1").value.trim() !== "أحدث") html = html.replace(/<h2>أحدث /, "<h2>" + esc($("hLatest1").value.trim()) + " ");
+    if($("hPop1").value.trim() !== "الأكثر") html = html.replace(/<h2>الأكثر /, "<h2>" + esc($("hPop1").value.trim()) + " ");
+    // videos section title + intro
+    const vsecM = html.match(/(<section[^>]*id="videos"[\s\S]*?<h2>)([\s\S]*?)(<\/h2>)/);
+    if(vsecM && $("hVideos").value.trim()) html = html.replace(vsecM[0], vsecM[1] + esc($("hVideos").value.trim()) + vsecM[3]);
+    const introM = html.match(/(<section[^>]*id="videos"[\s\S]*?<p>)([\s\S]*?)(<\/p>)/);
+    if(introM && $("videosIntro").value.trim()) html = html.replace(introM[0], introM[1] + esc($("videosIntro").value.trim()) + introM[3]);
+
+    // CTA + footer
+    const ctaM = html.match(/(<div class="cta" id="subscribe">\s*<h2>)([\s\S]*?)(<\/h2>)/);
+    if(ctaM && $("ctaTitle").value.trim()) html = html.replace(ctaM[0], ctaM[1] + esc($("ctaTitle").value.trim()) + ctaM[3]);
+    const ctaP = html.match(/(<div class="cta" id="subscribe">[\s\S]*?<p>)([\s\S]*?)(<\/p>)/);
+    if(ctaP && $("ctaText").value.trim()) html = html.replace(ctaP[0], ctaP[1] + esc($("ctaText").value.trim()) + ctaP[3]);
+    rep(/(<footer>[\s\S]*?<p><b>مزازيك Mazazeek<\/b> — )[\s\S]*?(<\/p>)/, "$1" + esc($("foot1").value.replace(/^مزازيك Mazazeek — /,"").trim()) + "$2");
+    rep(/(<footer>[\s\S]*?<p>جميع الفيديوهات من قناة مزازيك على يوتيوب • )[\s\S]*?(<\/p>)/, "$1" + esc($("foot2").value.replace(/^جميع الفيديوهات من قناة مزازيك على يوتيوب • /,"").trim()) + "$2");
+
+    // playlists
+    const catsStr = cats.map(c => `    {key:'${c.key}',name:'${esc(c.name).replace(/'/g,"\\'")}'}`).join(",\n");
+    html = html.replace(/var PL_CATS=\[[\s\S]*?\];/, "var PL_CATS=[\n" + catsStr + "\n  ];");
+    const mapLines = videos.filter(v => v.cats.length).map(v => `    '${v.id}':[${v.cats.map(c => "'" + c + "'").join(",")}]`);
+    html = html.replace(/var PL_MAP=\{[\s\S]*?\n  \};/, "var PL_MAP={\n" + mapLines.join(",\n") + "\n  };");
+
+    // vgrid
+    const cardsHTML = videos.map(cardHTML).join("\n");
+    const vgRe = /(<div class="vgrid" id="vgrid">)[\s\S]*?(<\/div>\s*<\/section>\s*<!-- ===== CTA ===== -->)/;
+    if(!vgRe.test(html)) throw new Error("مش لاقي شبكة الفيديوهات في الصفحة.");
+    html = html.replace(vgRe, "$1\n" + cardsHTML + "\n      $2");
+
+    // toggles style block
+    const rules = [];
+    if(!$("tMp3").checked) rules.push("body.hide-mp3 .dl-btn,body.hide-mp3 #featMp3{display:none!important}");
+    if(!$("tLatest").checked) rules.push("body.hide-latest #rowLatest,body.hide-latest #rowLatestWrap{display:none!important}");
+    if(!$("tPopular").checked) rules.push("body.hide-popular #rowPopular{display:none!important}");
+    if(!$("tCats").checked) rules.push("body.hide-cats #categories{display:none!important}");
+    if(!$("tCta").checked) rules.push("body.hide-cta #subscribe{display:none!important}");
+    if(!$("tBar").checked) rules.push("body.hide-bar #playerbar{display:none!important}");
+    const cls = [];
+    if(!$("tMp3").checked) cls.push("hide-mp3");
+    if(!$("tLatest").checked) cls.push("hide-latest");
+    if(!$("tPopular").checked) cls.push("hide-popular");
+    if(!$("tCats").checked) cls.push("hide-cats");
+    if(!$("tCta").checked) cls.push("hide-cta");
+    if(!$("tBar").checked) cls.push("hide-bar");
+    const styleBlock = rules.length ? '<style id="mz-admin">\n' + rules.join("\n") + '\n</style>' : "";
+    if(/<style id="mz-admin">[\s\S]*?<\/style>/.test(html)) html = html.replace(/<style id="mz-admin">[\s\S]*?<\/style>/, styleBlock);
+    else if(styleBlock) html = html.replace("</head>", styleBlock + "\n</head>");
+    if(cls.length) html = html.replace(/<body([^>]*)>/, (m, a) => a.includes("class=") ? m.replace(/class="([^"]*)"/, 'class="$1 ' + cls.join(" ") + '"') : '<body' + a + ' class="' + cls.join(" ") + '">');
+    else html = html.replace(/ class="([^"]*hide-[^"]*)"/g, (m, c) => { const rest = c.split(/\s+/).filter(x => !x.startsWith("hide-")).join(" "); return rest ? ' class="' + rest + '"' : ""; });
+
+    // upload pending mp3 first
+    if(pendingMp3 && pendingMp3Id){
+      const buf = await pendingMp3.arrayBuffer();
+      let bin = ""; const bytes = new Uint8Array(buf);
+      for(let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i+8192));
+      await gh("PUT", "/repos/" + REPO + "/contents/mp3/" + pendingMp3Id + ".mp3", {message: "Upload MP3 " + pendingMp3Id, content: btoa(bin), branch: BRANCH});
+      pendingMp3 = null; pendingMp3Id = null;
     }
-    html = html.replace(/<h1 class="hero-title">[\s\S]*?<\/h1>/, '<h1 class="hero-title">' + titleHTML + '</h1>');
-
-    // hero lead
-    html = html.replace(/<p class="hero-lead">[\s\S]*?<\/p>/, '<p class="hero-lead">' + esc($("lead").value.trim()) + '</p>');
-
-    const out = await gh("PUT", "/repos/" + REPO + "/contents/index.html", {
-      message: "Update site from admin panel",
-      content: b64(html),
-      sha: cur.sha,
-      branch: BRANCH
-    });
-    showStatus(true, "تم النشر بنجاح.<br>استنى دقيقتين وحدّث الموقع، التغيير هيظهر.<br><a style='color:#D9F24F' target='_blank' href='https://github.com/" + REPO + "/commit/" + out.commit.sha + "'>رابط التعديل على GitHub</a>");
-  }catch(e){ showStatus(false, "النشر فشل: " + esc(e.message) + "<br>اتأكد إن التوكن صحيح ولسه شغال."); }
+    // save index
+    const cur = await gh("GET", "/repos/" + REPO + "/contents/index.html?ref=" + BRANCH);
+    const out = await gh("PUT", "/repos/" + REPO + "/contents/index.html", {message: "Update site from admin panel", content: b64(html), sha: cur.sha, branch: BRANCH});
+    rawHTML = html;
+    showStatus(true, "تم النشر بنجاح — " + videos.length + " فيديو.<br>استنى دقيقتين وحدّث الموقع.<br><a target='_blank' href='https://github.com/" + REPO + "/commit/" + out.commit.sha + "'>رابط التعديل على GitHub</a>");
+  }catch(e){ showStatus(false, "النشر فشل: " + esc(e.message)); }
   $("saveBtn").disabled = false;
+  $("saveState").textContent = "";
 });
 </script>
 </body>
