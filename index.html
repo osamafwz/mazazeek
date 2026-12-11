@@ -176,6 +176,9 @@ button{font-family:inherit}
 @media (max-width:359px){.hero-kicker .kick{gap:.14em}}
 .hero-kicker img{height:1.15em;width:auto;flex:0 0 auto}
 .hero-kicker span{font-family:"Baloo 2","Cairo",sans-serif;letter-spacing:3px}
+.hero-kicker .sub{font-family:inherit;letter-spacing:inherit}
+.cfgLink{display:inline-block;margin-top:12px;font-size:11px;color:var(--c6);opacity:.5;text-decoration:none}
+.cfgLink:hover{opacity:1;color:var(--lime)}
 .hero-title{font-size:clamp(3.1rem,9.5vw,6.8rem);font-weight:900;line-height:1.14;margin-top:10px;color:#fff}
 .hero-title .lime{color:var(--lime)}
 .hero-lead{color:var(--soft);font-size:clamp(1.02rem,2vw,1.2rem);max-width:34em;margin-top:18px}
@@ -263,22 +266,22 @@ button{font-family:inherit}
       <img src="assets/mazazeek-logo.png" alt="شعار مزازيك" width="30" height="30">
     </button>
     <div class="names">
-      <span class="nm">مزازيك</span>
-      <span class="lt">MAZAZEEK</span>
+      <span class="nm" data-maz="brandAr">مزازيك</span>
+      <span class="lt" data-maz="brandEn">MAZAZEEK</span>
     </div>
     <div class="sp"></div>
     <button class="shareTop" id="shareTop" type="button" aria-label="شارك الصفحة">
       <svg class="shareIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 18.6C6.5 12.4 10.6 9.4 14.8 8.4V4.2L21 11.1 14.8 18v-4.1C11.2 14.9 6.8 16.4 3.2 18.6Z"/></svg>
-      <span>شارك الصفحة</span>
+      <span data-maz="shareTop">شارك الصفحة</span>
     </button>
     <a class="yt" href="https://www.youtube.com/channel/UCef1qaerKQjRyOM_QL5J6lw" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> اشترك في القناة على يوتيوب
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span data-maz="ytPill">اشترك في القناة على يوتيوب</span>
     </a>
   </div>
 
   <div class="stage" id="stage">
     <div class="playerbox"><div id="player"></div></div>
-    <div class="hint" id="hint">انتظر الهدية بعد نهاية الفيديو</div>
+    <div class="hint" id="hint" data-maz="hint">انتظر الهدية بعد نهاية الفيديو</div>
     <div class="nowbar">
       <img src="assets/mazazeek-logo.png" alt="" width="22" height="22">
       <div class="nowtxt">
@@ -287,7 +290,7 @@ button{font-family:inherit}
       </div>
       <div class="acts">
         <a class="dl" id="dlBtn" href="#" download target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg> تحميل MP3
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span data-maz="download">تحميل MP3</span>
         </a>
         <button class="iconbtn" id="shareBtn" type="button" aria-label="شارك الصفحة">
           <svg class="shareIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 18.6C6.5 12.4 10.6 9.4 14.8 8.4V4.2L21 11.1 14.8 18v-4.1C11.2 14.9 6.8 16.4 3.2 18.6Z"/></svg>
@@ -307,49 +310,51 @@ button{font-family:inherit}
       <span class="orb orb-teal"></span>
     </div>
     <div class="wrap hero-in">
-      <p class="hero-kicker"><span class="kick"><span class="ar">مزازيك</span><img src="https://osamafwz.github.io/mazazeek/assets/mazazeek-logo.png" alt="شعار مزازيك"><span dir="ltr">MAZAZEEK</span></span><br>الصفحة الرسمية لقناة مزازيك على يوتيوب</p>
-      <h1 class="hero-title">موسيقى عربية<br><span class="lime">بروحٍ</span> جديدة</h1>
-      <p class="hero-lead">ألحان خالدة من سيد درويش وأم كلثوم وعمر خيرت، بتوزيعات سيمفونية وريمكسات عصرية. شاهدها هنا بمشغّل يوتيوب نفسه، وحمّل أي أغنية MP3 بجودة 192K.</p>
+      <p class="hero-kicker"><span class="kick"><span class="ar" data-maz="kickerAr">مزازيك</span><img src="https://osamafwz.github.io/mazazeek/assets/mazazeek-logo.png" alt="شعار مزازيك"><span dir="ltr" data-maz="kickerEn">MAZAZEEK</span></span><br><span class="sub" data-maz="kickerSub">الصفحة الرسمية لقناة مزازيك على يوتيوب</span></p>
+      <h1 class="hero-title"><span data-maz="title1">موسيقى عربية</span><br><span class="lime" data-maz="title2">بروحٍ</span> <span data-maz="title3">جديدة</span></h1>
+      <p class="hero-lead" data-maz="lead">ألحان خالدة من سيد درويش وأم كلثوم وعمر خيرت، بتوزيعات سيمفونية وريمكسات عصرية. شاهدها هنا بمشغّل يوتيوب نفسه، وحمّل أي أغنية MP3 بجودة 192K.</p>
       <div class="hero-actions">
-        <a class="btn lime" href="#" id="heroPlay">شاهد الفيديو المميز</a>
-        <a class="btn ghost-l" href="#" id="heroBrowse">تصفح قوائم التشغيل</a>
+        <a class="btn lime" href="#" id="heroPlay" data-maz="play">شاهد الفيديو المميز</a>
+        <a class="btn ghost-l" href="#" id="heroBrowse" data-maz="browse">تصفح قوائم التشغيل</a>
       </div>
-      <p class="hero-meta"><b>59</b> فيديو في المكتبة • <b>3.99K</b> مشترك في القناة • الأكثر مشاهدة: <b>الضوء الشارد — 166K مشاهدة</b></p>
+      <p class="hero-meta"><b data-maz="metaVideos">59</b> فيديو في المكتبة • <b data-maz="metaSubs">3.99K</b> مشترك في القناة • الأكثر مشاهدة: <b data-maz="metaTop">الضوء الشارد — 166K مشاهدة</b></p>
     </div>
   </section>
   <div class="searchwrap">
     <svg class="sico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
-    <input id="q" type="search" placeholder="دوّر على أغنية…" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="ابحث في الأرشيف">
+    <input id="q" type="search" data-maz="searchPh" data-maz-attr="placeholder" placeholder="دوّر على أغنية…" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="ابحث في الأرشيف">
     <button id="qClear" type="button" aria-label="مسح البحث" hidden>&times;</button>
   </div>
   <div class="qcount" id="qcount" hidden></div>
   <div class="feedhead">
     <img src="assets/mazazeek-logo.png" alt="" width="26" height="26">
-    <h1>أرشيف مزازيك</h1>
+    <h1 data-maz="archive">أرشيف مزازيك</h1>
     <span class="cnt" id="cnt"></span>
   </div>
   <div id="cats"></div>
 
   <footer class="foot">
     <img class="big" src="assets/mazazeek-logo.png" alt="شعار قناة مزازيك" width="66" height="66">
-    <div class="fn">مزازيك</div>
-    <div class="fl">MAZAZEEK</div>
-    <div class="tag">موسيقى عربية بروح جديدة — توزيعات وريمكسات.</div>
+    <div class="fn" data-maz="footName">مزازيك</div>
+    <div class="fl" data-maz="footEn">MAZAZEEK</div>
+    <div class="tag" data-maz="footTag">موسيقى عربية بروح جديدة — توزيعات وريمكسات.</div>
     <div class="social">
       <a href="https://www.youtube.com/channel/UCef1qaerKQjRyOM_QL5J6lw" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> يوتيوب
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span data-maz="ytFoot">يوتيوب</span>
       </a>
       <button type="button" id="shareBtn2" aria-label="شارك الصفحة">
         <svg class="shareIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 18.6C6.5 12.4 10.6 9.4 14.8 8.4V4.2L21 11.1 14.8 18v-4.1C11.2 14.9 6.8 16.4 3.2 18.6Z"/></svg>
       </button>
     </div>
-    <div class="note">نسخة تجريبية — الصفحة الرسمية كما هي</div>
+    <div class="note" data-maz="footNote">نسخة تجريبية — الصفحة الرسمية كما هي</div>
   </footer>
 </main>
 
 <div class="toast" id="toast"></div>
 
+<script src="theme.js"></script>
 <script>
+if(window.MazTheme) MazTheme.init();
 (function(){
   var DATA='data.json';
   var data=null, byId={}, player=null, apiReady=false, apiAsked=false, pendingId=null;
@@ -360,8 +365,9 @@ button{font-family:inherit}
   var siteUrl='https://osamafwz.github.io/mazazeek/';
 
   fetch(DATA,{cache:'no-cache'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
-    data=d; d.works.forEach(function(w){byId[w.id]=w}); render(); cntEl.textContent=d.works.length+' عمل';
+    data=d; d.works.forEach(function(w){byId[w.id]=w}); render(); cntEl.textContent=d.works.length+' '+(window.MazTheme?MazTheme.t('countUnit'):'عمل');
     if(d.site){ if(d.site.url) siteUrl=d.site.url; }
+    if(window.MazTheme) MazTheme.refresh();
     setTimeout(loadApi,1200);
   }).catch(function(){ cntEl.textContent='تعذّر تحميل البيانات'; });
 
@@ -379,10 +385,10 @@ button{font-family:inherit}
     var frag=document.createDocumentFragment();
     data.categories.forEach(function(c){
       var list=listFor(c); if(!list.length) return;
-      var sec=document.createElement('section'); sec.className='cat';
+      var sec=document.createElement('section'); sec.className='cat'; sec.setAttribute('data-cat',c.id);
       var head=document.createElement('div'); head.className='cathead';
       head.innerHTML='<h2></h2><span class="n"></span>'+
-        '<button class="playall" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> تشغيل الكل</button>';
+        '<button class="playall" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span data-maz="playAll">تشغيل الكل</span></button>';
       head.querySelector('h2').textContent=c.name;
       head.querySelector('.n').textContent=list.length;
       head.querySelector('.playall').addEventListener('click',function(){ playList(list,0,true); });
@@ -494,7 +500,7 @@ button{font-family:inherit}
     curId=id; var w=byId[id]; if(!w) return;
     clearTimeout(nextTimer); hideDownload(); hideHint(true);
     curHasMp3=!!w.mp3;
-    nowTtl.textContent=w.title; nowLbl.textContent='مزازيك — '+String(indexOf(id)+1).padStart(2,'0');
+    nowTtl.textContent=w.title; nowLbl.textContent=(window.MazTheme?MazTheme.t('nowPrefix'):'مزازيك — ')+String(indexOf(id)+1).padStart(2,'0');
     if(curHasMp3){ dlBtn.setAttribute('href',w.mp3); dlBtn.style.display=''; }
     else { dlBtn.setAttribute('href','#'); dlBtn.style.display='none'; dlBtn.classList.remove('show'); }
     markActive(id);
@@ -574,7 +580,7 @@ button{font-family:inherit}
     stage.classList.remove('on');
     curId=null; queue=[]; qi=-1; clearTimeout(nextTimer);
     hideDownload(); hideHint(true); markActive('');
-    nowTtl.textContent=''; nowLbl.textContent='مزازيك — الآن';
+    nowTtl.textContent=''; nowLbl.textContent=(window.MazTheme?MazTheme.t('nowIdle'):'مزازيك — الآن');
     feed.scrollTo({top:0,behavior:'smooth'}); window.scrollTo({top:0,behavior:'smooth'});
   }
   $('#homeLogo').addEventListener('click',goHome);
