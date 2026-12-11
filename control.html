@@ -119,6 +119,13 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
 .worksList{max-height:320px;overflow-y:auto;margin-top:8px;padding-inline-end:4px}
 .worksList .row{border-bottom:1px solid var(--line)}
 .note{font-size:11px;color:var(--muted);line-height:1.7;margin-top:10px}
+.savestate{font-size:11px;font-weight:700;color:var(--muted);display:inline-flex;align-items:center;gap:6px;max-width:260px}
+.savestate.ok{color:var(--lime)}
+.savestate.bad{color:#F87171}
+.savestate b{font-weight:800}
+.codebox{background:#0A0A12;border:1px solid var(--line2);border-radius:9px;padding:9px 11px;font-size:11.5px;line-height:1.9;color:var(--soft)}
+.codebox ol{margin:0;padding-inline-start:16px}
+.codebox code{color:var(--lime);font-size:11px}
 .toast{
   position:fixed;inset-inline:0;bottom:18px;margin-inline:auto;width:max-content;max-width:80vw;
   background:var(--lime);color:var(--lime-ink);font-size:12.5px;font-weight:800;
@@ -146,7 +153,9 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
     <small>لوحة التحكم — كل تفصيلة في الموقع</small>
   </div>
   <div class="sp"></div>
-  <button class="btn primary" id="btnExport" type="button">⬇ تصدير الإعدادات</button>
+  <span class="savestate" id="saveState"></span>
+  <button class="btn primary" id="btnSave" type="button">💾 حفظ على الموقع</button>
+  <button class="btn" id="btnExport" type="button">⬇ تصدير نسخة</button>
   <button class="btn" id="btnImport" type="button">استيراد ملف</button>
   <button class="btn danger" id="btnReset" type="button">إرجاع الافتراضي</button>
   <a class="btn" href="index.html" target="_blank" rel="noopener">فتح الموقع ↗</a>
@@ -308,7 +317,8 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
     { id:'colors',title:'الألوان',    build: buildColors },
     { id:'logo',  title:'اللوجو',     build: buildLogo },
     { id:'layout',title:'التخطيط',    build: buildLayout },
-    { id:'buttons',title:'الأزرار',   build: buildButtons }
+    { id:'buttons',title:'الأزرار',   build: buildButtons },
+    { id:'save',   title:'الحفظ',     build: buildSave }
   ];
 
   function group(title, hint){
@@ -642,6 +652,128 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
     return frag;
   }
 
+  /* ---------------- الحفظ ---------------- */
+  function saveState(msg, cls){
+    var el = $('#saveState');
+    el.className = 'savestate' + (cls ? ' ' + cls : '');
+    el.innerHTML = msg || '';
+  }
+  function refreshState(){
+    var S = window.MazStore;
+    if(!S) { saveState(''); return; }
+    if(S.mode() === 'local'){
+      saveState('الحفظ محلي — اربط GitHub عشان يوصل لكل الزوار');
+      return;
+    }
+    S.check().then(function(r){
+      if(r.ok) saveState('متصل بـ GitHub ✓ — أي حفظ بيوصل للموقع', 'ok');
+      else if(r.why === 'nopush') saveState('التوكن مقروء بس — محتاج صلاحية Contents: Read and write', 'bad');
+      else saveState('التوكن مش شغال — اربطه من تبويب «الحفظ»', 'bad');
+    });
+  }
+  function doSave(){
+    var S = window.MazStore;
+    T.save(cfg);
+    if(!S){ toast('اتحفظ على الجهاز'); return; }
+    saveState('بيتحفظ…');
+    S.save(cfg).then(function(r){
+      if(r.ok && r.mode === 'github'){
+        saveState('اتحفظ على السيرفر ✓ — الموقع بيتحدّث خلال دقيقة لعشر', 'ok');
+        toast('اتحفظ على الموقع — استنى شوية وحدّث الصفحة');
+      } else if(r.ok){
+        saveState('اتحفظ على الجهاز ده بس (مفيش ربط GitHub)', '');
+        toast('اتحفظ على الجهاز');
+      } else {
+        saveState('فشل الحفظ على السيرفر: ' + (r.message || ''), 'bad');
+        toast('فشل الحفظ على السيرفر');
+      }
+    });
+  }
+  function buildSave(){
+    var S = window.MazStore;
+    var frag = document.createDocumentFragment();
+
+    var g1 = group('حالة الحفظ');
+    var st = el('div','codebox');
+    st.id = 'saveDetail';
+    st.textContent = 'بيتم الفحص…';
+    g1.body.appendChild(st);
+    frag.appendChild(g1.root);
+
+    var g2 = group('ربط GitHub', 'مرة واحدة بس — التوكن بيتخزن على جهازك مش في الموقع');
+    var box = el('div','codebox');
+    box.innerHTML = '<ol>' +
+      '<li>افتح GitHub ← Settings ← Developer settings ← <b>Fine-grained tokens</b> ← Generate new token.</li>' +
+      '<li>Repository access: <b>Only select repositories</b> ← <code>osamafwz/mazazeek</code>.</li>' +
+      '<li>Permissions ← Repository permissions ← <b>Contents: Read and write</b>. (بس كده)</li>' +
+      '<li>انسخ التوكن وحطه هنا تحت، واضغط «اربط».</li>' +
+      '</ol>';
+    g2.body.appendChild(box);
+    var tin = el('input'); tin.type = 'password'; tin.placeholder = 'github_pat_…'; tin.autocomplete = 'off';
+    tin.dir = 'ltr';
+    var row = field('التوكن', tin);
+    g2.body.appendChild(row);
+    var btnRow = el('div','field');
+    var bl = el('label'); bl.textContent = ' ';
+    var bc = el('div','ctl');
+    var connect = el('button'); connect.type='button'; connect.className='btn primary'; connect.textContent='اربط';
+    var disconnect = el('button'); disconnect.type='button'; disconnect.className='btn danger'; disconnect.textContent='افصل';
+    bc.appendChild(connect); bc.appendChild(disconnect);
+    btnRow.appendChild(bl); btnRow.appendChild(bc);
+    g2.body.appendChild(btnRow);
+    var pullBtn = el('button'); pullBtn.type='button'; pullBtn.className='btn'; pullBtn.textContent='جيب النسخة اللي على السيرفر';
+    var prow = el('div','field');
+    var pl = el('label'); pl.textContent='النسخة المنشورة';
+    var pc = el('div','ctl'); pc.appendChild(pullBtn);
+    prow.appendChild(pl); prow.appendChild(pc);
+    g2.body.appendChild(prow);
+    frag.appendChild(g2.root);
+
+    var g3 = group('ملاحظات');
+    var nb = el('div','note');
+    nb.innerHTML = 'الحفظ على السيرفر بيكتب ملف <code>site-config.json</code> في الريبو، والموقع بيقراه لكل الزوار. ' +
+      'GitHub Pages بياخد من دقيقة لعشر دقايق لحد ما يظهر. ' +
+      'التوكن عمره ما بيتحفظ في الريبو ولا بيتبعت لأي حد — على جهازك بس.';
+    g3.body.appendChild(nb);
+    frag.appendChild(g3.root);
+
+    function detail(){
+      var d = document.getElementById('saveDetail');
+      if(!d || !S) return;
+      if(S.mode() === 'local'){ d.innerHTML = 'الحفظ دلوقتي <b>محلي</b>: التعديلات بتتحفظ على الجهاز ده بس ومحدش تاني بيشوفها. اربط GitHub تحت عشان تتحفظ للموقع كله.'; return; }
+      S.check().then(function(r){
+        var last = S.last();
+        var lines = [];
+        lines.push('الوضع: <b>GitHub</b> — ' + (r.ok ? 'الصلاحيات تمام (كتابة على الريبو)' : 'فيه مشكلة: ' + r.why));
+        if(last && last.sha) lines.push('آخر حفظ من الجهاز ده: كوميت <b>' + last.sha.slice(0,7) + '</b>');
+        d.innerHTML = lines.join('<br>');
+      });
+    }
+    connect.addEventListener('click', function(){
+      var v = (tin.value || '').trim();
+      if(!v){ toast('حط التوكن الأول'); return; }
+      S.setToken(v);
+      S.check().then(function(r){
+        if(r.ok){ toast('اتربط ✓'); tin.value=''; refreshState(); show('save'); }
+        else { S.setToken(''); toast('التوكن مش شغال أو مالوش صلاحية كتابة'); }
+      });
+    });
+    disconnect.addEventListener('click', function(){
+      S.setToken(''); refreshState(); show('save'); toast('اتفصل');
+    });
+    pullBtn.addEventListener('click', function(){
+      S.pull().then(function(remote){
+        if(!remote){ toast('مفيش نسخة محفوظة على السيرفر'); return; }
+        cfg = T.merge(T.DEFAULTS, remote.config);
+        T.save(cfg); post();
+        show('save');
+        toast('تم جلب النسخة المنشورة');
+      });
+    });
+    setTimeout(detail, 60);
+    return frag;
+  }
+
   /* ---------------- التبويبات ---------------- */
   function show(id){
     Array.prototype.forEach.call(tabsEl.children, function(b){ b.classList.toggle('on', b.dataset.id === id); });
@@ -657,6 +789,12 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
     tabsEl.appendChild(b);
   });
   show('text');
+
+  $('#btnSave').addEventListener('click', function(){
+    if(window.MazStore && window.MazStore.mode() === 'local'){ show('save'); toast('اربط GitHub الأول عشان الحفظ يوصل للموقع'); return; }
+    doSave();
+  });
+  refreshState();
 
   /* ---------------- تصدير / استيراد / إرجاع ---------------- */
   $('#btnExport').addEventListener('click', function(){
