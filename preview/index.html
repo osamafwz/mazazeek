@@ -259,7 +259,7 @@ button{font-family:inherit}
   function loadApi(){
     if(apiReady||apiAsked) return; apiAsked=true;
     if(window.YT&&window.YT.Player){ apiReady=true; createPlayer(); return; }
-    window.onYouTubeIframeAPIReady=function(){ apiReady=true; createPlayer(); };
+    window.onYouTubeIframeAPIReady=function(){ apiReady=true; if(pendingId) createPlayer(); };
     var t=document.createElement('script'); t.src='https://www.youtube.com/iframe_api'; t.async=true; document.head.appendChild(t);
   }
   function createPlayer(){
