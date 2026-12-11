@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لوحة تحكم مزازيك — احترافية</title>
+<title>لوحة تحكم مزازيك — تحكم كامل</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:#0b0b10;color:#f2f2f2;font-family:"Cairo",system-ui,sans-serif;padding:0 0 90px}
@@ -23,9 +23,11 @@
   label{display:block;font-size:.88rem;color:#c9c9d4;margin:12px 0 5px}
   input[type=text],input[type=password],input[type=number],textarea,select{width:100%;background:#0b0b10;border:1px solid #33333f;color:#fff;border-radius:9px;padding:10px 12px;font-size:1rem;font-family:inherit}
   textarea{resize:vertical;min-height:64px}
+  textarea.code{direction:ltr;text-align:left;font-family:monospace;font-size:.82rem;min-height:220px}
   input[type=color]{width:52px;height:38px;padding:2px;background:#0b0b10;border:1px solid #33333f;border-radius:8px;cursor:pointer}
   input[type=range]{width:100%}
   input[type=checkbox]{width:18px;height:18px}
+  input[type=file]{width:100%;color:#c9c9d4}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
   @media(max-width:640px){.grid2{grid-template-columns:1fr}}
   .btn{background:#D9F24F;color:#111;border:0;border-radius:10px;padding:11px 18px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
@@ -58,13 +60,17 @@
   .toggle-row:last-child{border-bottom:0}
   .toggle-row label{margin:0;flex:1}
   .toggle-row small{display:block;color:#9a9aa5;font-size:.82rem}
+  .filerow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #22222c;font-size:.9rem;flex-wrap:wrap}
+  .filerow .fname{flex:1;min-width:140px;direction:ltr;text-align:right;font-family:monospace;font-size:.85rem}
+  .filerow .fsize{color:#9a9aa5;font-size:.8rem}
   a{color:#D9F24F}
+  .logo-prev{max-width:150px;max-height:150px;border-radius:12px;border:1px solid #33333f;background:#fff}
 </style>
 </head>
 <body>
 <header>
   <div class="head-in">
-    <h1>لوحة تحكم مزازيك <small>تحكم كامل في الموقع — التغييرات بتنشر على GitHub Pages</small></h1>
+    <h1>لوحة تحكم مزازيك <small>تحكم كامل في الموقع — كل تعديل بينشر على GitHub Pages</small></h1>
     <button class="btn ghost" id="loadBtn" type="button">تحميل القيم الحالية</button>
     <a class="btn ghost" href="https://osamafwz.github.io/mazazeek/" target="_blank" style="text-decoration:none">فتح الموقع</a>
   </div>
@@ -85,6 +91,9 @@
     <button class="tab" data-pane="playlists" type="button">قوائم التشغيل</button>
     <button class="tab" data-pane="colors" type="button">الألوان</button>
     <button class="tab" data-pane="texts" type="button">النصوص والأقسام</button>
+    <button class="tab" data-pane="brand" type="button">الشعار والبيانات</button>
+    <button class="tab" data-pane="files" type="button">الملفات</button>
+    <button class="tab" data-pane="code" type="button">كود مخصص</button>
     <button class="tab" data-pane="settings" type="button">الإعدادات</button>
   </div>
 
@@ -170,8 +179,12 @@
   <div class="pane" id="pane-playlists">
     <div class="card">
       <h2>قوائم التشغيل</h2>
-      <p class="desc">غيّر أسماء القوائم من هنا. إضافة فيديو لقائمة أو حذفه منها بيتم من تبويب الفيديوهات. العدد بيتحسب تلقائياً.</p>
+      <p class="desc">غيّر أسماء القوائم، أو ضيف قائمة جديدة، أو احذف قائمة (الحذف بيشيلها من كل الفيديوهات اللي فيها). العدد بيتحسب تلقائياً.</p>
       <div id="catList"></div>
+      <div class="grid2" style="margin-top:14px">
+        <div><label>اسم قائمة جديدة</label><input type="text" id="newCatName" placeholder="مثال: موسيقى هادئة"></div>
+        <div><label>&nbsp;</label><button class="btn" id="addCatBtn" type="button">إضافة القائمة</button></div>
+      </div>
     </div>
   </div>
 
@@ -208,6 +221,13 @@
       <textarea id="videosIntro" style="min-height:110px"></textarea>
     </div>
     <div class="card">
+      <h2>شريط المشغّل السفلي</h2>
+      <label>نص زر البلوتوث</label>
+      <input type="text" id="btLabel" value="تشغيل على سماعة بلوتوث">
+      <label>نص التلميح اللي بيظهر لما تدوس زر البلوتوث</label>
+      <textarea id="btTip">افتح إعدادات البلوتوث في جهازك واختار السماعة — الصوت هيتحول ليها تلقائيًا.</textarea>
+    </div>
+    <div class="card">
       <h2>قسم الاشتراك (CTA)</h2>
       <label>العنوان</label>
       <input type="text" id="ctaTitle" value="">
@@ -220,6 +240,68 @@
       <input type="text" id="foot1" value="مزازيك Mazazeek — موسيقى عربية بروح جديدة">
       <label>السطر الثاني</label>
       <input type="text" id="foot2" value="جميع الفيديوهات من قناة مزازيك على يوتيوب • آخر تحديث للمحتوى: 10 ديسمبر 2026">
+    </div>
+  </div>
+
+  <!-- ===== BRAND ===== -->
+  <div class="pane" id="pane-brand">
+    <div class="card">
+      <h2>الشعار (اللوجو)</h2>
+      <p class="desc">اللوجو الحالي بيظهر في الهيدر وفي شريط المشغّل اللي تحت وفي تاب المتصفح. لو رفعت لوجو جديد هيتبدل في كل الأماكن دي مرة واحدة. يفضّل صورة مربعة بخلفية شفافة (PNG).</p>
+      <img class="logo-prev" id="logoPrev" src="assets/mazazeek-logo.png" alt="اللوجو الحالي">
+      <label>رفع لوجو جديد</label>
+      <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp">
+      <p class="hint" id="logoState">مفيش لوجو جديد مختار — اللوجو الحالي هيفضل زي ما هو.</p>
+    </div>
+    <div class="card">
+      <h2>بيانات الموقع</h2>
+      <label>عنوان الصفحة (اللي بيظهر في تاب المتصفح)</label>
+      <input type="text" id="siteTitle" value="مزازيك Mazazeek — موسيقى عربية بروح جديدة">
+      <label>رابط قناة يوتيوب</label>
+      <input type="text" id="channelUrl" value="https://www.youtube.com/@mazazeek" dir="ltr">
+      <p class="hint">تغيير الرابط هنا بيغيّره في كل أزرار الاشتراك في الموقع.</p>
+      <label>نص زر الاشتراك في الهيدر</label>
+      <input type="text" id="headSub" value="اشترك في القناة">
+    </div>
+  </div>
+
+  <!-- ===== FILES ===== -->
+  <div class="pane" id="pane-files">
+    <div class="card">
+      <h2>ملفات MP3</h2>
+      <p class="desc">كل ملفات الصوت المرفوعة على الموقع. اسم الملف لازم يبقى نفس ID الفيديو على يوتيوب عشان زر التحميل يشتغل.</p>
+      <button class="btn ghost" id="refreshFiles" type="button">تحديث القائمة</button>
+      <div id="mp3List" style="margin-top:10px"><p class="hint">دوس «تحميل القيم الحالية» الأول، وبعدها «تحديث القائمة».</p></div>
+      <label style="margin-top:16px">رفع ملف MP3 جديد</label>
+      <div class="grid2">
+        <div><label>ID الفيديو (اسم الملف)</label><input type="text" id="upMp3Id" placeholder="مثال: UiMlXNmbKfo" dir="ltr"></div>
+        <div><label>الملف</label><input type="file" id="upMp3File" accept="audio/mpeg,.mp3"></div>
+      </div>
+      <div style="margin-top:12px"><button class="btn" id="upMp3Btn" type="button">رفع الملف</button></div>
+    </div>
+    <div class="card">
+      <h2>ملفات الصور (assets)</h2>
+      <p class="desc">الصور والملفات التانية على الموقع، منها اللوجو وصور الخلفيات.</p>
+      <div id="assetList"><p class="hint">دوس «تحديث القائمة» فوق.</p></div>
+    </div>
+  </div>
+
+  <!-- ===== CODE ===== -->
+  <div class="pane" id="pane-code">
+    <div class="card">
+      <h2>CSS مخصص</h2>
+      <p class="desc">أي CSS تكتبه هنا بيتضاف على الموقع كله وبيغلب على التنسيق الأصلي. مثال: <code dir="ltr">.hero-title{color:#ff0000}</code></p>
+      <textarea class="code" id="customCss" placeholder="/* اكتب CSS مخصص هنا */"></textarea>
+    </div>
+    <div class="card">
+      <h2>محرر الكود الكامل (تحكم مطلق)</h2>
+      <p class="warn">هنا تقدر تعدّل أي حاجة في صفحة الموقع نفسها — HTML و CSS و JavaScript — من غير أي قيود. كل حفظ بيتسجل كنسخة على GitHub، فلو حاجة باظت تقدر ترجع لأي نسخة قديمة من صفحة الـ commits. استخدمه بحذر.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <button class="btn ghost" id="loadRawBtn" type="button">فتح الكود الحالي</button>
+        <button class="btn ghost" id="downloadBtn" type="button">تنزيل نسخة احتياطية</button>
+        <button class="btn danger" id="saveRawBtn" type="button">حفظ الكود الخام على الموقع</button>
+      </div>
+      <textarea class="code" id="rawEditor" style="min-height:420px" placeholder="دوس «فتح الكود الحالي» عشان يظهر كود الصفحة هنا..."></textarea>
     </div>
   </div>
 
@@ -263,7 +345,7 @@ const STYLE_FILTERS = [["tarab","طرب وكلاسيك"],["remix","ريمكس و
 const DEFAULT_COLORS = {"--bg":"#07070C","--bg2":"#0B0B13","--panel":"#12121D","--panel2":"#181826","--ink":"#F7F7F2","--soft":"#C6C6D4","--muted":"#8E8EA3","--lime":"#D9F24F","--lime-deep":"#AEC92B","--lime-ink":"#141603","--violet":"#7C3AED","--violet2":"#A855F7"};
 const COLOR_LABELS = {"--bg":"خلفية الموقع","--bg2":"خلفية الفوتر","--panel":"خلفية البطاقات","--panel2":"خلفية ثانوية","--ink":"لون النص الرئيسي","--soft":"لون النص العادي","--muted":"لون النص الباهت","--lime":"اللون المميز (ليموني)","--lime-deep":"الليموني الغامق","--lime-ink":"نص على الليموني","--violet":"البنفسجي","--violet2":"البنفسجي الفاتح"};
 
-let rawHTML = "", sha = "", videos = [], cats = [], plMap = {}, colors = {...DEFAULT_COLORS}, mp3Set = new Set(), pendingMp3 = null, pendingMp3Id = null;
+let rawHTML = "", sha = "", videos = [], cats = [], plMap = {}, colors = {...DEFAULT_COLORS}, mp3Set = new Set(), pendingMp3 = null, pendingMp3Id = null, pendingLogo = null, origChannelUrl = "https://www.youtube.com/@mazazeek";
 
 $("token").value = localStorage.getItem("mz_token") || "";
 $("token").addEventListener("input", e => localStorage.setItem("mz_token", e.target.value));
@@ -275,10 +357,16 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
 }));
 $("vidFilter").addEventListener("input", renderVideos);
 $("nvMp3").addEventListener("change", e => { pendingMp3 = e.target.files[0] || null; });
+$("logoFile").addEventListener("change", e => {
+  pendingLogo = e.target.files[0] || null;
+  if(pendingLogo){ const r = new FileReader(); r.onload = ev => { $("logoPrev").src = ev.target.result; }; r.readAsDataURL(pendingLogo); $("logoState").textContent = "لوجو جديد مختار: " + pendingLogo.name + " — هيتبدل مع النشر."; }
+  else $("logoState").textContent = "مفيش لوجو جديد مختار — اللوجو الحالي هيفضل زي ما هو.";
+});
 
 function showStatus(ok, html){ const s = $("status"); s.className = ok ? "ok" : "err"; s.innerHTML = html; }
 function b64(str){ return btoa(unescape(encodeURIComponent(str))); }
 function unb64(str){ return decodeURIComponent(escape(atob(str.replace(/\n/g,"")))); }
+function fileToB64(file){ return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(",")[1]); r.onerror = rej; r.readAsDataURL(file); }); }
 
 async function gh(method, path, body){
   const r = await fetch("https://api.github.com" + path, { method,
@@ -299,15 +387,12 @@ $("loadBtn").addEventListener("click", async () => {
     rawHTML = await res.text();
     const doc = new DOMParser().parseFromString(rawHTML, "text/html");
     const txt = sel => { const el = doc.querySelector(sel); return el ? el.textContent.trim() : ""; };
-    const htmlOf = sel => { const el = doc.querySelector(sel); return el ? el.innerHTML : ""; };
 
-    // hero
     const kicker = doc.querySelector(".hero-kicker");
     if(kicker){
       $("klogo").checked = kicker.innerHTML.includes("mazazeek-logo.png");
       const parts = kicker.innerHTML.split(/<br\s*\/?>/i);
-      const t1 = (parts[0]||"").replace(/<img[^>]*>/g," ").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
-      $("k1").value = t1;
+      $("k1").value = (parts[0]||"").replace(/<img[^>]*>/g," ").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
       $("k2").value = (parts[1]||"").replace(/<[^>]+>/g,"").trim();
     }
     const sm = rawHTML.match(/\.hero-kicker\{[^}]*font-size:clamp\([^,]+,[^,]+,([\d.]+)rem\)/);
@@ -325,28 +410,24 @@ $("loadBtn").addEventListener("click", async () => {
       if(b[1]) $("metaSubs").value = b[1].textContent.trim();
       if(b[2]) $("metaTop").value = b[2].textContent.trim();
     }
-    // featured
     const featSlot = doc.querySelector(".feat-slot");
     const featId = featSlot ? featSlot.getAttribute("data-yt") : "";
     $("featKicker").value = txt("#featKicker");
     $("featTitle").value = txt("#featTitle");
     $("featArtist").value = txt("#featArtist");
     $("featLead").value = txt("#featLead");
-    // colors
     const rootM = rawHTML.match(/:root\{([\s\S]*?)\}/);
     colors = {...DEFAULT_COLORS};
     if(rootM) Object.keys(colors).forEach(k => { const m = rootM[1].match(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + "\\s*:\\s*([^;]+);")); if(m) colors[k] = m[1].trim(); });
     buildColors();
-    // playlists
     const catsM = rawHTML.match(/var PL_CATS=\[([\s\S]*?)\];/);
     cats = [];
     if(catsM){ const re = /\{key:'([^']+)',name:'([^']+)'\}/g; let m; while((m = re.exec(catsM[1]))) cats.push({key:m[1], name:m[2]}); }
     if(!cats.length) cats = [{key:"sharqi",name:"شرقي"},{key:"films",name:"أفلام"},{key:"series",name:"مسلسلات"},{key:"umm",name:"أم كلثوم"},{key:"omar",name:"عمر خيرت"}];
-    const mapM = rawHTML.match(/var PL_MAP=\{([\s\S]*?)\n\};/);
+    const mapM = rawHTML.match(/var PL_MAP=\{([\s\S]*?)\n  \};/);
     plMap = {};
     if(mapM){ const re = /'([^']+)':\[([^\]]*)\]/g; let m; while((m = re.exec(mapM[1]))){ plMap[m[1]] = (m[2].match(/'([^']+)'/g)||[]).map(s => s.replace(/'/g,"")); } }
     buildCats(); buildNvPickers();
-    // videos
     videos = [];
     doc.querySelectorAll("#vgrid .vcard").forEach(card => {
       const id = (card.querySelector(".player-slot")||{}).getAttribute?.("data-yt") || "";
@@ -354,7 +435,7 @@ $("loadBtn").addEventListener("click", async () => {
       const dur = metaSpans[0] ? metaSpans[0].textContent.replace("المدة","").trim() : "";
       const views = metaSpans[1] ? parseViews(metaSpans[1].textContent) : 0;
       videos.push({
-        id, title: txt.call ? (card.querySelector("h3")||{}).textContent?.trim() || "" : "",
+        id, title: (card.querySelector("h3")||{}).textContent?.trim() || "",
         artist: (card.querySelector(".artist")||{}).textContent?.trim() || "",
         dur, views,
         styles: (card.getAttribute("data-cat")||"").split(/\s+/).filter(Boolean),
@@ -368,7 +449,6 @@ $("loadBtn").addEventListener("click", async () => {
     sel.innerHTML = videos.map(v => `<option value="${escA(v.id)}">${esc(v.title)}</option>`).join("");
     if(featId) sel.value = featId;
     renderVideos();
-    // texts
     const vs = doc.querySelector("#vsearch"); if(vs) $("searchPh").value = vs.getAttribute("placeholder") || "";
     const h2s = doc.querySelectorAll("h2");
     const grabH2 = (re) => { for(const h of h2s){ if(re.test(h.textContent)) return h; } return null; };
@@ -387,7 +467,12 @@ $("loadBtn").addEventListener("click", async () => {
     if(cta){ const h = cta.querySelector("h2"); if(h) $("ctaTitle").value = h.textContent.trim(); const p = cta.querySelector("p"); if(p) $("ctaText").value = p.textContent.trim(); }
     const foot = doc.querySelector("footer");
     if(foot){ const ps = foot.querySelectorAll("p"); if(ps[0]) $("foot1").value = ps[0].textContent.trim(); if(ps[1]) $("foot2").value = ps[1].textContent.trim(); }
-    // toggles from existing admin style block
+    const btL = doc.querySelector("#pbBt .bt-label"); if(btL) $("btLabel").value = btL.textContent.trim();
+    const btT = doc.querySelector("#btTip"); if(btT) $("btTip").value = btT.textContent.trim();
+    const tEl = doc.querySelector("title"); if(tEl) $("siteTitle").value = tEl.textContent.trim();
+    const sub = doc.querySelector(".head-sub"); if(sub){ origChannelUrl = sub.getAttribute("href").split("?")[0]; $("channelUrl").value = origChannelUrl; $("headSub").value = sub.textContent.trim(); }
+    const cc = rawHTML.match(/<style id="mz-custom">([\s\S]*?)<\/style>/);
+    $("customCss").value = cc ? cc[1].trim() : "";
     const ab = rawHTML.match(/<style id="mz-admin">([\s\S]*?)<\/style>/);
     const abTxt = ab ? ab[1] : "";
     $("tMp3").checked = !abTxt.includes("hide-mp3");
@@ -396,7 +481,6 @@ $("loadBtn").addEventListener("click", async () => {
     $("tCats").checked = !abTxt.includes("hide-cats");
     $("tCta").checked = !abTxt.includes("hide-cta");
     $("tBar").checked = !abTxt.includes("hide-bar");
-    // mp3 listing (needs token)
     if($("token").value.trim()){
       try{ const list = await gh("GET", "/repos/" + REPO + "/contents/mp3?ref=" + BRANCH);
         mp3Set = new Set((Array.isArray(list) ? list : []).map(f => f.name.replace(/\.mp3$/,""))); renderVideos();
@@ -419,10 +503,27 @@ $("resetColors").addEventListener("click", () => { colors = {...DEFAULT_COLORS};
 function buildCats(){
   $("catList").innerHTML = cats.map((c,i) => {
     const n = videos.filter(v => v.cats.includes(c.key)).length;
-    return `<div class="grid2"><div><label>اسم القائمة (${esc(c.key)}) — ${n} فيديو</label><input type="text" data-cat="${i}" value="${escA(c.name)}"></div></div>`;
+    return `<div class="vrow"><div class="grid2"><div><label>اسم القائمة (${esc(c.key)}) — ${n} فيديو</label><input type="text" data-cat="${i}" value="${escA(c.name)}"></div></div>
+    <div style="margin-top:10px"><button class="btn danger sm" data-delcat="${i}" type="button">حذف القائمة دي</button></div></div>`;
   }).join("");
-  $("catList").querySelectorAll("input").forEach(inp => inp.addEventListener("input", e => { cats[+e.target.dataset.cat].name = e.target.value; }));
+  $("catList").querySelectorAll("input[data-cat]").forEach(inp => inp.addEventListener("input", e => { cats[+e.target.dataset.cat].name = e.target.value; }));
+  $("catList").querySelectorAll("[data-delcat]").forEach(b => b.addEventListener("click", () => {
+    const i = +b.dataset.delcat, c = cats[i];
+    if(!confirm("تحذف قائمة «" + c.name + "»؟ هتتشال من كل الفيديوهات اللي فيها.")) return;
+    cats.splice(i,1);
+    videos.forEach(v => { v.cats = v.cats.filter(k => k !== c.key); });
+    buildCats(); buildNvPickers(); renderVideos();
+  }));
 }
+$("addCatBtn").addEventListener("click", () => {
+  const name = $("newCatName").value.trim();
+  if(!name){ alert("اكتب اسم القائمة الأول."); return; }
+  const key = "cat" + Date.now().toString(36);
+  cats.push({key, name});
+  $("newCatName").value = "";
+  buildCats(); buildNvPickers();
+  showStatus(true, "اتضافت قائمة «" + esc(name) + "» — ضيف ليها فيديوهات من تبويب الفيديوهات، وبعدها دوس «احفظ وانشر».");
+});
 function buildNvPickers(){
   $("nvStyles").innerHTML = STYLE_FILTERS.map(([k,n]) => `<label><input type="checkbox" value="${k}"> ${n}</label>`).join("");
   $("nvCats").innerHTML = cats.map(c => `<label><input type="checkbox" value="${c.key}"> ${esc(c.name)}</label>`).join("");
@@ -510,6 +611,78 @@ $("featSelect").addEventListener("change", e => {
   $("featArtist").value = v.artist;
 });
 
+/* ---------- files tab ---------- */
+async function refreshFiles(){
+  if(!$("token").value.trim()){ alert("الصق التوكن الأول."); return; }
+  $("mp3List").innerHTML = "<p class='hint'>جاري التحميل...</p>";
+  $("assetList").innerHTML = "<p class='hint'>جاري التحميل...</p>";
+  try{
+    const mp3s = await gh("GET", "/repos/" + REPO + "/contents/mp3?ref=" + BRANCH);
+    const arr = Array.isArray(mp3s) ? mp3s : [];
+    $("mp3List").innerHTML = arr.length ? arr.map(f =>
+      `<div class="filerow"><span class="fname">${esc(f.name)}</span><span class="fsize">${(f.size/1048576).toFixed(1)} MB</span><a href="${escA(f.download_url)}" target="_blank">تحميل</a><button class="btn danger sm" data-delmp3="${escA(f.name)}" data-sha="${f.sha}" type="button">حذف</button></div>`).join("") : "<p class='hint'>مفيش ملفات MP3.</p>";
+    $("mp3List").querySelectorAll("[data-delmp3]").forEach(b => b.addEventListener("click", async () => {
+      if(!confirm("تحذف ملف «" + b.dataset.delmp3 + "» نهائياً من الموقع؟")) return;
+      await gh("DELETE", "/repos/" + REPO + "/contents/mp3/" + b.dataset.delmp3, {message: "Delete MP3 " + b.dataset.delmp3, sha: b.dataset.sha, branch: BRANCH});
+      mp3Set.delete(b.dataset.delmp3.replace(/\.mp3$/,""));
+      refreshFiles(); renderVideos();
+    }));
+  }catch(e){ $("mp3List").innerHTML = "<p class='hint'>فشل تحميل القائمة: " + esc(e.message) + "</p>"; }
+  try{
+    const assets = await gh("GET", "/repos/" + REPO + "/contents/assets?ref=" + BRANCH);
+    const arr = Array.isArray(assets) ? assets : [];
+    $("assetList").innerHTML = arr.length ? arr.map(f =>
+      `<div class="filerow"><span class="fname">${esc(f.name)}</span><span class="fsize">${(f.size/1024).toFixed(0)} KB</span><a href="${escA(f.download_url)}" target="_blank">فتح</a></div>`).join("") : "<p class='hint'>مفيش ملفات.</p>";
+  }catch(e){ $("assetList").innerHTML = "<p class='hint'>فشل تحميل القائمة: " + esc(e.message) + "</p>"; }
+}
+$("refreshFiles").addEventListener("click", refreshFiles);
+$("upMp3Btn").addEventListener("click", async () => {
+  const id = $("upMp3Id").value.trim();
+  const file = $("upMp3File").files[0];
+  if(!id){ alert("اكتب ID الفيديو الأول."); return; }
+  if(!file){ alert("اختار ملف MP3 الأول."); return; }
+  if(!$("token").value.trim()){ alert("الصق التوكن الأول."); return; }
+  try{
+    $("upMp3Btn").disabled = true;
+    const content = await fileToB64(file);
+    let sha2 = undefined;
+    try{ const cur = await gh("GET", "/repos/" + REPO + "/contents/mp3/" + id + ".mp3?ref=" + BRANCH); sha2 = cur.sha; }catch(e){ /* new file */ }
+    await gh("PUT", "/repos/" + REPO + "/contents/mp3/" + id + ".mp3", {message: "Upload MP3 " + id, content, sha: sha2, branch: BRANCH});
+    mp3Set.add(id);
+    $("upMp3Id").value = ""; $("upMp3File").value = "";
+    showStatus(true, "اترفع ملف MP3 للفيديو " + esc(id) + " بنجاح.");
+    refreshFiles(); renderVideos();
+  }catch(e){ showStatus(false, "رفع الملف فشل: " + esc(e.message)); }
+  $("upMp3Btn").disabled = false;
+});
+
+/* ---------- code tab ---------- */
+$("loadRawBtn").addEventListener("click", () => {
+  if(!rawHTML){ alert("دوس «تحميل القيم الحالية» الأول."); return; }
+  $("rawEditor").value = rawHTML;
+  showStatus(true, "الكود الحالي اتفتح في المحرر — عدّل واحفظ من زر «حفظ الكود الخام».");
+});
+$("downloadBtn").addEventListener("click", () => {
+  if(!rawHTML){ alert("دوس «تحميل القيم الحالية» الأول."); return; }
+  const blob = new Blob([rawHTML], {type: "text/html"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "mazazeek-index-backup.html"; a.click();
+});
+$("saveRawBtn").addEventListener("click", async () => {
+  const code = $("rawEditor").value;
+  if(!code.trim()){ alert("المحرر فاضي."); return; }
+  if(!confirm("هتنشر الكود ده على الموقع زي ما هو؟ لو فيه غلطة الموقع ممكن يبوظ — بس كل نسخة محفوظة على GitHub وتقدر ترجعها.")) return;
+  if(!$("token").value.trim()){ alert("الصق التوكن الأول."); return; }
+  try{
+    $("saveRawBtn").disabled = true;
+    const cur = await gh("GET", "/repos/" + REPO + "/contents/index.html?ref=" + BRANCH);
+    await gh("PUT", "/repos/" + REPO + "/contents/index.html", {message: "Raw edit from admin panel", content: b64(code), sha: cur.sha, branch: BRANCH});
+    rawHTML = code;
+    showStatus(true, "تم نشر الكود الخام بنجاح. استنى دقيقتين وحدّث الموقع.");
+  }catch(e){ showStatus(false, "النشر فشل: " + esc(e.message)); }
+  $("saveRawBtn").disabled = false;
+});
+
 /* ---------- card template ---------- */
 const DL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>';
 function cardHTML(v){
@@ -540,11 +713,9 @@ $("saveBtn").addEventListener("click", async () => {
     let html = rawHTML;
     const rep = (re, val) => { if(!re.test(html)) throw new Error("مش لاقي جزء في الصفحة: " + re); html = html.replace(re, val); };
 
-    // colors
     const rootM = html.match(/:root\{([\s\S]*?)\}/);
     if(rootM){ let block = rootM[1]; Object.keys(colors).forEach(k => { block = block.replace(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + "\\s*:\\s*[^;]+;"), k + ":" + colors[k] + ";"); }); html = html.replace(/:root\{[\s\S]*?\}/, ":root{" + block + "}"); }
 
-    // hero kicker
     const n = parseFloat($("ksize").value);
     html = html.replace(/\.hero-kicker\{[^}]*\}/, '.hero-kicker{color:var(--lime);font-weight:900;font-size:clamp(' + (n*0.6).toFixed(2) + 'rem,' + (n*1.8).toFixed(1) + 'vw,' + n + 'rem);letter-spacing:.5px;line-height:1.4}');
     const words = $("k1").value.trim().split(/\s+/);
@@ -554,7 +725,6 @@ $("saveBtn").addEventListener("click", async () => {
     else line1 = words.map(w => /[A-Za-z]/.test(w) ? '<span dir="ltr">' + esc(w) + '</span>' : esc(w)).join(" ");
     rep(/<p class="hero-kicker">[\s\S]*?<\/p>/, '<p class="hero-kicker">' + line1 + '<br>' + esc($("k2").value.trim()) + '</p>');
 
-    // hero title / lead / buttons / meta
     const tlines = $("title").value.split("\n").map(s => s.trim()).filter(Boolean);
     let titleHTML = "";
     if(tlines.length <= 1) titleHTML = esc(tlines[0] || "");
@@ -565,7 +735,6 @@ $("saveBtn").addEventListener("click", async () => {
     rep(/(<a class="btn ghost-l" href="#categories">)[\s\S]*?(<\/a>)/, "$1" + esc($("btn2").value.trim()) + "$2");
     rep(/<p class="hero-meta">[\s\S]*?<\/p>/, '<p class="hero-meta"><b>' + fmtViews($("metaCount").value) + '</b> فيديو في المكتبة • <b>' + esc($("metaSubs").value.trim()) + '</b> مشترك في القناة • الأكثر مشاهدة: <b>' + esc($("metaTop").value.trim()) + '</b></p>');
 
-    // featured
     const fv = videos.find(x => x.id === $("featSelect").value) || {id: $("featSelect").value, title: $("featTitle").value, artist: $("featArtist").value};
     rep(/<div class="player-slot feat-slot" data-yt="[^"]*" data-title="[^"]*" data-artist="[^"]*">/, '<div class="player-slot feat-slot" data-yt="' + fv.id + '" data-title="' + escA(fv.title) + '" data-artist="' + escA(fv.artist) + '">');
     rep(/(<div class="player-slot feat-slot"[\s\S]{0,500}?)src="https:\/\/www\.youtube\.com\/embed\/[^"?]+/, "$1src=\"https://www.youtube.com/embed/" + fv.id);
@@ -576,43 +745,55 @@ $("saveBtn").addEventListener("click", async () => {
     html = html.replace(/(<a class="btn ghost-l" id="featMp3" href="mp3\/)[^"]+/, "$1" + fv.id + ".mp3");
     html = html.replace(/(<a class="btn ghost-l" id="featYt" href="https:\/\/www\.youtube\.com\/watch\?v=)[^"]+/, "$1" + fv.id);
 
-    // search placeholder
     html = html.replace(/(<input type="search" id="vsearch" placeholder=")[^"]*(")/, "$1" + escA($("searchPh").value) + "$2");
-
-    // section headings
     html = html.replace(/(<h2>قوائم التشغيل <span class="gold">)[\s\S]*?(<\/span><\/h2>)/, "$1" + esc($("hCats2").value.trim()) + "$2");
     html = html.replace(/(<h2>أحدث <span class="gold">)[\s\S]*?(<\/span><\/h2>)/, "$1" + esc($("hLatest2").value.trim()) + "$2");
     html = html.replace(/(<h2>الأكثر <span class="gold">)[\s\S]*?(<\/span><\/h2>)/, "$1" + esc($("hPop2").value.trim()) + "$2");
     if($("hCats1").value.trim() !== "قوائم التشغيل") html = html.replace(/<h2>قوائم التشغيل /, "<h2>" + esc($("hCats1").value.trim()) + " ");
     if($("hLatest1").value.trim() !== "أحدث") html = html.replace(/<h2>أحدث /, "<h2>" + esc($("hLatest1").value.trim()) + " ");
     if($("hPop1").value.trim() !== "الأكثر") html = html.replace(/<h2>الأكثر /, "<h2>" + esc($("hPop1").value.trim()) + " ");
-    // videos section title + intro
     const vsecM = html.match(/(<section[^>]*id="videos"[\s\S]*?<h2>)([\s\S]*?)(<\/h2>)/);
     if(vsecM && $("hVideos").value.trim()) html = html.replace(vsecM[0], vsecM[1] + esc($("hVideos").value.trim()) + vsecM[3]);
     const introM = html.match(/(<section[^>]*id="videos"[\s\S]*?<p>)([\s\S]*?)(<\/p>)/);
     if(introM && $("videosIntro").value.trim()) html = html.replace(introM[0], introM[1] + esc($("videosIntro").value.trim()) + introM[3]);
-
-    // CTA + footer
     const ctaM = html.match(/(<div class="cta" id="subscribe">\s*<h2>)([\s\S]*?)(<\/h2>)/);
     if(ctaM && $("ctaTitle").value.trim()) html = html.replace(ctaM[0], ctaM[1] + esc($("ctaTitle").value.trim()) + ctaM[3]);
     const ctaP = html.match(/(<div class="cta" id="subscribe">[\s\S]*?<p>)([\s\S]*?)(<\/p>)/);
     if(ctaP && $("ctaText").value.trim()) html = html.replace(ctaP[0], ctaP[1] + esc($("ctaText").value.trim()) + ctaP[3]);
     rep(/(<footer>[\s\S]*?<p><b>مزازيك Mazazeek<\/b> — )[\s\S]*?(<\/p>)/, "$1" + esc($("foot1").value.replace(/^مزازيك Mazazeek — /,"").trim()) + "$2");
     rep(/(<footer>[\s\S]*?<p>جميع الفيديوهات من قناة مزازيك على يوتيوب • )[\s\S]*?(<\/p>)/, "$1" + esc($("foot2").value.replace(/^جميع الفيديوهات من قناة مزازيك على يوتيوب • /,"").trim()) + "$2");
+    html = html.replace(/(<span class="bt-label">)[\s\S]*?(<\/span>)/, "$1" + esc($("btLabel").value.trim()) + "$2");
+    const btTipM = html.match(/(<div class="bt-tip" id="btTip"[^>]*>\s*<p>)([\s\S]*?)(<\/p>)/);
+    if(btTipM) html = html.replace(btTipM[0], btTipM[1] + esc($("btTip").value.trim()) + btTipM[3]);
 
-    // playlists
+    // site title + channel url + subscribe button
+    rep(/<title>[\s\S]*?<\/title>/, "<title>" + esc($("siteTitle").value.trim()) + "</title>");
+    const newUrl = $("channelUrl").value.trim();
+    if(newUrl && newUrl !== origChannelUrl){
+      html = html.split(origChannelUrl).join(newUrl);
+      const oldHandle = "@" + origChannelUrl.split("@")[1];
+      const newHandle = "@" + newUrl.split("@")[1];
+      if(newHandle !== oldHandle) html = html.split(oldHandle).join(newHandle);
+      origChannelUrl = newUrl;
+    }
+    html = html.replace(/(<a class="btn lime small head-sub"[^>]*>)[\s\S]*?(<\/a>)/, "$1" + esc($("headSub").value.trim()) + "$2");
+
+    // custom css block
+    const css = $("customCss").value.trim();
+    const cssBlock = css ? '<style id="mz-custom">\n' + css + '\n</style>' : "";
+    if(/<style id="mz-custom">[\s\S]*?<\/style>/.test(html)) html = html.replace(/<style id="mz-custom">[\s\S]*?<\/style>/, cssBlock);
+    else if(cssBlock) html = html.replace("</head>", cssBlock + "\n</head>");
+
     const catsStr = cats.map(c => `    {key:'${c.key}',name:'${esc(c.name).replace(/'/g,"\\'")}'}`).join(",\n");
     html = html.replace(/var PL_CATS=\[[\s\S]*?\];/, "var PL_CATS=[\n" + catsStr + "\n  ];");
     const mapLines = videos.filter(v => v.cats.length).map(v => `    '${v.id}':[${v.cats.map(c => "'" + c + "'").join(",")}]`);
     html = html.replace(/var PL_MAP=\{[\s\S]*?\n  \};/, "var PL_MAP={\n" + mapLines.join(",\n") + "\n  };");
 
-    // vgrid
     const cardsHTML = videos.map(cardHTML).join("\n");
     const vgRe = /(<div class="vgrid" id="vgrid">)[\s\S]*?(<\/div>\s*<\/section>\s*<!-- ===== CTA ===== -->)/;
     if(!vgRe.test(html)) throw new Error("مش لاقي شبكة الفيديوهات في الصفحة.");
     html = html.replace(vgRe, "$1\n" + cardsHTML + "\n      $2");
 
-    // toggles style block
     const rules = [];
     if(!$("tMp3").checked) rules.push("body.hide-mp3 .dl-btn,body.hide-mp3 #featMp3{display:none!important}");
     if(!$("tLatest").checked) rules.push("body.hide-latest #rowLatest,body.hide-latest #rowLatestWrap{display:none!important}");
@@ -633,15 +814,18 @@ $("saveBtn").addEventListener("click", async () => {
     if(cls.length) html = html.replace(/<body([^>]*)>/, (m, a) => a.includes("class=") ? m.replace(/class="([^"]*)"/, 'class="$1 ' + cls.join(" ") + '"') : '<body' + a + ' class="' + cls.join(" ") + '">');
     else html = html.replace(/ class="([^"]*hide-[^"]*)"/g, (m, c) => { const rest = c.split(/\s+/).filter(x => !x.startsWith("hide-")).join(" "); return rest ? ' class="' + rest + '"' : ""; });
 
-    // upload pending mp3 first
     if(pendingMp3 && pendingMp3Id){
-      const buf = await pendingMp3.arrayBuffer();
-      let bin = ""; const bytes = new Uint8Array(buf);
-      for(let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i+8192));
-      await gh("PUT", "/repos/" + REPO + "/contents/mp3/" + pendingMp3Id + ".mp3", {message: "Upload MP3 " + pendingMp3Id, content: btoa(bin), branch: BRANCH});
+      const content = await fileToB64(pendingMp3);
+      await gh("PUT", "/repos/" + REPO + "/contents/mp3/" + pendingMp3Id + ".mp3", {message: "Upload MP3 " + pendingMp3Id, content, branch: BRANCH});
       pendingMp3 = null; pendingMp3Id = null;
     }
-    // save index
+    if(pendingLogo){
+      const content = await fileToB64(pendingLogo);
+      let logoSha = undefined;
+      try{ const cur = await gh("GET", "/repos/" + REPO + "/contents/assets/mazazeek-logo.png?ref=" + BRANCH); logoSha = cur.sha; }catch(e){ /* new */ }
+      await gh("PUT", "/repos/" + REPO + "/contents/assets/mazazeek-logo.png", {message: "Update logo from admin panel", content, sha: logoSha, branch: BRANCH});
+      pendingLogo = null; $("logoFile").value = ""; $("logoState").textContent = "اللوجو الجديد اترفع.";
+    }
     const cur = await gh("GET", "/repos/" + REPO + "/contents/index.html?ref=" + BRANCH);
     const out = await gh("PUT", "/repos/" + REPO + "/contents/index.html", {message: "Update site from admin panel", content: b64(html), sha: cur.sha, branch: BRANCH});
     rawHTML = html;
