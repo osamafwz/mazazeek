@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0b13">
-<title>مزازيك Mazazeek — الأرشيف</title>
+<title>قناة مزازيك | الصفحة الرسمية</title>
 <meta name="description" content="مزازيك — أرشيف الأعمال: توزيعات وريمكسات عربية بروح جديدة.">
 <link rel="icon" type="image/png" href="assets/mazazeek-logo.png">
 <link rel="apple-touch-icon" href="assets/mazazeek-logo.png">
@@ -372,7 +372,17 @@ if(window.MazTheme) MazTheme.init();
   }).catch(function(){ cntEl.textContent='تعذّر تحميل البيانات'; });
 
   /* ---------- categories ---------- */
+  function workOf(id){
+    if(byId[id]) return byId[id];
+    var th=window.MazTheme;
+    return (th&&th.work)?th.work(id):null;
+  }
   function listFor(c){
+    var th=window.MazTheme;
+    if(th&&th.listItems){
+      var ids=th.listItems(c.id);
+      if(ids){ var out=[]; ids.forEach(function(id){ var w=workOf(id); if(w) out.push(w); }); return out; }
+    }
     var ws=data.works;
     if(c.rule==='tag') return ws.filter(function(w){return w.tags.indexOf(c.tag)>-1});
     if(c.rule==='ids') return (c.ids||[]).map(function(id){return byId[id]}).filter(Boolean);
@@ -428,6 +438,12 @@ if(window.MazTheme) MazTheme.init();
     });
     catsEl.appendChild(frag);
   }
+  window.mazRerender=function(){
+    if(!data) return;
+    catsEl.innerHTML=''; railUpds.length=0; render();
+    if(window.MazTheme) MazTheme.refresh();
+  };
+
   /* ---------- search ---------- */
   function norm(t){
     return (t||'').toString().toLowerCase()
@@ -497,7 +513,7 @@ if(window.MazTheme) MazTheme.init();
   }
   function showStage(){ if(!stage.classList.contains('on')){ stage.classList.add('on'); } }
   function loadWork(id){
-    curId=id; var w=byId[id]; if(!w) return;
+    curId=id; var w=workOf(id); if(!w) return;
     clearTimeout(nextTimer); hideDownload(); hideHint(true);
     curHasMp3=!!w.mp3;
     nowTtl.textContent=w.title; nowLbl.textContent=(window.MazTheme?MazTheme.t('nowPrefix'):'مزازيك — ')+String(indexOf(id)+1).padStart(2,'0');
@@ -566,8 +582,8 @@ if(window.MazTheme) MazTheme.init();
   }
   function shareSite(){ doShare(siteUrl,'مزازيك — موسيقى عربية بروح جديدة'); }
   function shareCurrent(){
-    if(curId&&byId[curId]){
-      doShare('https://www.youtube.com/watch?v='+curId, byId[curId].title+' — مزازيك');
+    if(curId&&workOf(curId)){
+      doShare('https://www.youtube.com/watch?v='+curId, workOf(curId).title+' — مزازيك');
     } else { shareSite(); }
   }
   $('#shareBtn').addEventListener('click',shareCurrent);   /* player bar: the video playing now */
