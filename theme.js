@@ -384,7 +384,7 @@
       return r.ok ? r.json() : null;
     }).then(function (j) {
       if (!j) return;
-      bakedCfg = j;
+      bakedCfg = j.config || j;
       apply(load());
     }).catch(function () {});
   }
