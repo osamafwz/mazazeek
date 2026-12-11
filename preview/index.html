@@ -116,7 +116,12 @@ button{font-family:inherit}
 .toast.on{opacity:1;transform:none}
 
 .logoBtn{background:none;border:0;padding:0;margin:0;display:flex;cursor:pointer;align-items:center}
-.iconbtn.top{height:28px;min-width:28px;border-color:var(--c5)}
+.shareTop{display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:2px 4px;margin-inline-end:2px;color:var(--c6);cursor:pointer;line-height:1}
+.shareTop svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.shareTop span{font-size:8px;font-weight:600;letter-spacing:.01em;white-space:nowrap}
+.shareTop:active{color:var(--c7)}
+.social svg.shareIco,.iconbtn svg.shareIco{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.social button svg.shareIco{width:15px;height:15px}
 .hero{padding:20px 18px 16px;text-align:center;background:radial-gradient(120% 100% at 50% 0%,rgba(45,95,134,.30),rgba(3,33,58,0) 72%)}
 .hero .k{font-size:10px;font-weight:700;letter-spacing:.36em;color:var(--c6)}
 .hero .s{margin-top:9px;font-size:25px;font-weight:800;line-height:1.4;background:linear-gradient(180deg,#D7E2E1 15%,#7B979F 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -136,8 +141,9 @@ button{font-family:inherit}
       <div class="lt">MAZAZEEK</div>
     </div>
     <div class="sp"></div>
-    <button class="iconbtn top" id="shareTop" type="button" aria-label="شارك الموقع">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4H20v5.5"/><path d="M20 4 11.5 12.5"/><path d="M11.5 12.5C7 12.5 4 15.5 4 20"/></svg>
+    <button class="shareTop" id="shareTop" type="button" aria-label="انشر ع الحبل">
+      <svg class="shareIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 18.6C6.5 12.4 10.6 9.4 14.8 8.4V4.2L21 11.1 14.8 18v-4.1C11.2 14.9 6.8 16.4 3.2 18.6Z"/></svg>
+      <span>انشر ع الحبل</span>
     </button>
     <a class="yt" href="https://www.youtube.com/channel/UCef1qaerKQjRyOM_QL5J6lw" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> القناة
@@ -161,7 +167,7 @@ button{font-family:inherit}
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg> تحميل MP3
         </a>
         <button class="iconbtn" id="shareBtn" type="button" aria-label="شارك الصفحة">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4H20v5.5"/><path d="M20 4 11.5 12.5"/><path d="M11.5 12.5C7 12.5 4 15.5 4 20"/></svg>
+          <svg class="shareIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 18.6C6.5 12.4 10.6 9.4 14.8 8.4V4.2L21 11.1 14.8 18v-4.1C11.2 14.9 6.8 16.4 3.2 18.6Z"/></svg>
         </button>
       </div>
     </div>
@@ -190,8 +196,8 @@ button{font-family:inherit}
       <a href="https://www.youtube.com/channel/UCef1qaerKQjRyOM_QL5J6lw" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> يوتيوب
       </a>
-      <button type="button" id="shareBtn2">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4H20v5.5"/><path d="M20 4 11.5 12.5"/><path d="M11.5 12.5C7 12.5 4 15.5 4 20"/></svg> شارك الصفحة
+      <button type="button" id="shareBtn2" aria-label="شارك الصفحة">
+        <svg class="shareIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 18.6C6.5 12.4 10.6 9.4 14.8 8.4V4.2L21 11.1 14.8 18v-4.1C11.2 14.9 6.8 16.4 3.2 18.6Z"/></svg>
       </button>
     </div>
     <div class="note">نسخة تجريبية — الصفحة الرسمية كما هي</div>
