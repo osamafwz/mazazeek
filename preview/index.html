@@ -384,14 +384,20 @@ button{font-family:inherit}
   dlBtn.addEventListener('click',function(){ clearTimeout(nextTimer); });
 
   /* ---------- share ---------- */
-  function share(){
-    var d={title:'مزازيك Mazazeek',text:'مزازيك — موسيقى عربية بروح جديدة',url:siteUrl};
+  function doShare(url,text){
+    var d={title:'مزازيك Mazazeek',text:text,url:url};
     if(navigator.share){ navigator.share(d).catch(function(){}); }
-    else if(navigator.clipboard){ navigator.clipboard.writeText(d.url).then(function(){toast('تم نسخ الرابط')}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){toast('تم نسخ الرابط')}); }
   }
-  $('#shareBtn').addEventListener('click',share);
-  $('#shareBtn2').addEventListener('click',share);
-  $('#shareTop').addEventListener('click',share);
+  function shareSite(){ doShare(siteUrl,'مزازيك — موسيقى عربية بروح جديدة'); }
+  function shareCurrent(){
+    if(curId&&byId[curId]){
+      doShare('https://www.youtube.com/watch?v='+curId, byId[curId].title+' — مزازيك');
+    } else { shareSite(); }
+  }
+  $('#shareBtn').addEventListener('click',shareCurrent);   /* player bar: the video playing now */
+  $('#shareBtn2').addEventListener('click',shareSite);     /* footer: the site */
+  $('#shareTop').addEventListener('click',shareSite);      /* top bar: the site */
 
   /* ---------- home ---------- */
   function goHome(){
