@@ -49,6 +49,8 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 /* ---------- التقسيم ---------- */
 main{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr) 420px;min-height:0}
 #stage{position:relative;display:flex;flex-direction:column;min-width:0;background:#05050A}
+#panel{min-width:0}
+main>*{min-width:0}
 .devbar{
   flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 12px;
   border-bottom:1px solid var(--line);background:var(--bg2);
@@ -138,7 +140,7 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
   main{grid-template-columns:1fr;grid-template-rows:52vh minmax(0,1fr)}
   #stage{min-height:0}
   #panel{border-inline-start:0;border-top:1px solid var(--line2)}
-  .frameWrap{padding:6px;overflow-y:auto;align-items:flex-start}
+  .frameWrap{padding:6px;overflow-y:auto;overflow-x:hidden;align-items:flex-start;max-width:100%}
   .bar{padding:7px 8px;gap:7px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .bar::-webkit-scrollbar{display:none}
   .bar .id{flex:0 0 auto}
