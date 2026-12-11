@@ -327,6 +327,7 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
   var SECTIONS = [
     { id:'text',  title:'النصوص',     build: buildText },
     { id:'menus', title:'القوائم',    build: buildMenus },
+    { id:'content', title:'المحتوى',  build: buildContent },
     { id:'type',  title:'الخطوط',     build: buildType },
     { id:'colors',title:'الألوان',    build: buildColors },
     { id:'logo',  title:'اللوجو',     build: buildLogo },
@@ -559,6 +560,119 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
     g2.body.appendChild(field('استدارة الحواف (px)', numInput('buttons.radius', 0, 999, 1)));
     g2.body.appendChild(field('كبر/صغّر الحشو', rangeInput('buttons.btnPad', 0.5, 2, 0.05)));
     frag.appendChild(g2.root);
+    return frag;
+  }
+
+  /* ---------------- محتوى القوائم: إضافة/حذف/ترتيب ---------------- */
+  function deriveList(c){
+    var ws=(DATA&&DATA.works)||[];
+    if(c.rule==='tag') return ws.filter(function(w){return w.tags && w.tags.indexOf(c.tag)>-1}).map(function(w){return w.id});
+    if(c.rule==='ids') return (c.ids||[]).slice();
+    if(c.rule==='top_views') return ws.filter(function(w){return w.views}).sort(function(a,b){return b.views-a.views}).slice(0,c.limit||10).map(function(w){return w.id});
+    return ws.map(function(w){return w.id});
+  }
+  function titleOf(id){
+    var w=(DATA&&DATA.works||[]).filter(function(x){return x.id===id})[0];
+    if(w) return w.title;
+    var o=cfg.works&&cfg.works[id];
+    return (o&&o.title)||id;
+  }
+  function durOf(id){
+    var w=(DATA&&DATA.works||[]).filter(function(x){return x.id===id})[0];
+    if(w&&w.duration) return w.duration;
+    var o=cfg.works&&cfg.works[id];
+    return (o&&o.duration)||'';
+  }
+  function parseId(v){
+    v=(v||'').trim();
+    var m=v.match(/[?&]v=([A-Za-z0-9_-]{11})/)||v.match(/youtu\.be\/([A-Za-z0-9_-]{11})/)||
+          v.match(/\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{11})/)||v.match(/^([A-Za-z0-9_-]{11})$/);
+    return m?m[1]:null;
+  }
+  function setWorkField(id,key,val){
+    cfg.works=cfg.works||{};
+    var o=cfg.works[id]||{};
+    if(val) o[key]=val; else delete o[key];
+    if(Object.keys(o).length) cfg.works[id]=o; else delete cfg.works[id];
+  }
+  function buildContent(){
+    var frag=document.createDocumentFragment();
+    var note=group('محتوى كل قائمة','أي تعديل هنا بيحفظ القائمة صريحة، وبعد كده هي هي اللي تظهر على الموقع');
+    var info=el('div','note','لمّا تعدّل قائمة، بتتحول لقائمة صريحة بأسماء الفيديوهات وترتيبها. زرار «رجّع الأصل» بيرجّعها للقاعدة الأصلية (تاجات/الأكثر مشاهدة).');
+    note.body.appendChild(info);
+    frag.appendChild(note.root);
+    if(!DATA){ var ld=group('بيتم التحميل…'); frag.appendChild(ld.root); return frag; }
+    (DATA.categories||[]).forEach(function(c){
+      var g=group(c.name,'');
+      var wrap=el('div');
+      g.body.appendChild(wrap);
+      var addRow=el('div','field');
+      var al=el('label'); al.textContent='أضف فيديو';
+      var ac=el('div','ctl');
+      var ain=el('input'); ain.type='text'; ain.placeholder='رابط يوتيوب أو ID'; ain.dir='ltr';
+      var abtn=el('button'); abtn.type='button'; abtn.className='btn'; abtn.textContent='أضف';
+      ac.appendChild(ain); ac.appendChild(abtn);
+      addRow.appendChild(al); addRow.appendChild(ac);
+      g.body.appendChild(addRow);
+      var reset=el('button'); reset.type='button'; reset.className='btn danger'; reset.textContent='رجّع الأصل';
+      var rr=el('div','field');
+      var rl=el('label'); rl.textContent='القائمة الأصلية';
+      var rc=el('div','ctl'); rc.appendChild(reset);
+      rr.appendChild(rl); rr.appendChild(rc);
+      g.body.appendChild(rr);
+
+      function items(){ return cfg.menus.items[c.id] || deriveList(c); }
+      function draw(){
+        wrap.innerHTML='';
+        var ids=items();
+        var cnt=el('div','tag'); cnt.style.cssText='font-size:10.5px;color:var(--muted);font-weight:600;margin-bottom:6px';
+        cnt.textContent=ids.length+' فيديو';
+        wrap.appendChild(cnt);
+        ids.forEach(function(id,i){
+          var r=el('div','row');
+          var nm=el('div','nm');
+          var tin=el('input'); tin.type='text'; tin.value=titleOf(id);
+          tin.addEventListener('input',function(){ setWorkField(id,'title',tin.value.trim()); commit(); });
+          var dur=el('input'); dur.type='text'; dur.value=durOf(id); dur.placeholder='المدة'; dur.style.maxWidth='64px'; dur.style.marginTop='4px';
+          dur.addEventListener('input',function(){ setWorkField(id,'duration',dur.value.trim()); commit(); });
+          nm.appendChild(tin); nm.appendChild(dur);
+          var mv=el('div','mv');
+          var up=el('button'); up.type='button'; up.textContent='▲';
+          var dn=el('button'); dn.type='button'; dn.textContent='▼';
+          var del=el('button'); del.type='button'; del.textContent='✕'; del.title='احذف من القائمة';
+          up.addEventListener('click',function(){ if(moveRow(ids,i,-1)){ cfg.menus.items[c.id]=ids; commit(); draw(); } });
+          dn.addEventListener('click',function(){ if(moveRow(ids,i,1)){ cfg.menus.items[c.id]=ids; commit(); draw(); } });
+          del.addEventListener('click',function(){ ids.splice(i,1); cfg.menus.items[c.id]=ids; commit(); draw(); });
+          mv.appendChild(up); mv.appendChild(dn); mv.appendChild(del);
+          r.appendChild(nm); r.appendChild(mv);
+          wrap.appendChild(r);
+        });
+        if(!ids.length){ var e=el('div','note','القائمة فاضية'); wrap.appendChild(e); }
+      }
+      abtn.addEventListener('click',function(){
+        var id=parseId(ain.value);
+        if(!id){ toast('الرابط مش مفهوم — هات رابط يوتيوب أو الـID'); return; }
+        var ids=items().slice();
+        if(ids.indexOf(id)>-1){ toast('الفيديو موجود في القائمة'); return; }
+        ids.push(id);
+        cfg.menus.items[c.id]=ids;
+        setWorkField(id,'title',titleOf(id)===id?'':titleOf(id));
+        commit(); ain.value=''; draw();
+        fetch('https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v='+id+'&format=json')
+          .then(function(r){ return r.ok?r.json():null; })
+          .then(function(j){ if(j&&j.title){ setWorkField(id,'title',j.title); commit(); draw(); } })
+          .catch(function(){});
+      });
+      ain.addEventListener('keydown',function(e){ if(e.key==='Enter'){ abtn.click(); } });
+      reset.addEventListener('click',function(){
+        if(!confirm('ترجّع القائمة دي لقاعدتها الأصلية؟')) return;
+        cfg.menus.items=cfg.menus.items||{};
+        delete cfg.menus.items[c.id];
+        commit(); draw();
+      });
+      draw();
+      frag.appendChild(g.root);
+    });
     return frag;
   }
 
@@ -849,7 +963,8 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
   /* ---------------- بيانات القوائم والأعمال ---------------- */
   fetch('data.json', { cache:'no-cache' }).then(function(r){ return r.json(); }).then(function(d){
     DATA = d;
-    if(document.querySelector('.tab.on') && document.querySelector('.tab.on').dataset.id === 'menus') show('menus');
+    var on=document.querySelector('.tab.on');
+    if(on && (on.dataset.id === 'menus' || on.dataset.id === 'content')) show(on.dataset.id);
   }).catch(function(){});
 
   fit();
