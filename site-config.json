@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "savedAt": "2026-12-11T19:46:11.286Z",
+  "savedAt": "2026-12-11T19:57:52.001Z",
   "config": {
     "text": {
       "brandAr": "مزازيك",
@@ -56,13 +56,13 @@
       "size": {
         "kicker": 1,
         "heroTitle": 1,
-        "heroLead": 1,
+        "heroLead": 0.8,
         "heroMeta": 1,
         "btn": 1,
         "catTitle": 1,
         "cardTitle": 1,
         "feedTitle": 1,
-        "search": 1,
+        "search": 0.88,
         "playAll": 1,
         "nowTitle": 1,
         "footName": 1,
@@ -76,9 +76,9 @@
     },
     "logo": {
       "headerShow": true,
-      "headerSize": 1,
+      "headerSize": 0.5,
       "heroShow": true,
-      "heroSize": 1,
+      "heroSize": 1.35,
       "footShow": true,
       "footSize": 1,
       "nowShow": true,
@@ -93,9 +93,9 @@
         "foot"
       ],
       "hidden": {},
-      "heroPad": 1,
+      "heroPad": 0.8,
       "catGap": 1,
-      "cardW": 1,
+      "cardW": 0.8,
       "heroAlign": "start"
     },
     "buttons": {
@@ -109,7 +109,22 @@
       "btnPad": 1
     },
     "menus": {
-      "order": [],
+      "order": [
+        "best",
+        "sharqiyat",
+        "omk",
+        "khairat",
+        "darwish",
+        "series",
+        "films",
+        "bw",
+        "2000",
+        "west",
+        "sym",
+        "originals",
+        "albums",
+        "all"
+      ],
       "labels": {},
       "hidden": {}
     },
