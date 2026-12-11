@@ -66,6 +66,14 @@ h1,h2,h3{font-family:"Cairo",system-ui,sans-serif;font-weight:800}
 }
 .vsearch input::placeholder{color:var(--muted)}
 .vsearch input:focus{outline:none;border-color:var(--lime);box-shadow:0 0 0 3px rgba(217,242,79,.22)}
+.vsuggest{position:absolute;top:calc(100% + 8px);inset-inline:0;background:var(--panel2);border:1px solid var(--line2);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.45);overflow:hidden;z-index:60;max-height:320px;overflow-y:auto}
+.vsuggest[hidden]{display:none}
+.vsuggest button{display:flex;flex-direction:column;gap:2px;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line2);color:var(--ink);font-family:inherit;padding:11px 16px;cursor:pointer}
+.vsuggest button:last-child{border-bottom:0}
+.vsuggest button:hover,.vsuggest button.active{background:rgba(217,242,79,.14)}
+.vsuggest button b{font-size:.98rem;font-weight:800}
+.vsuggest button span{font-size:.82rem;color:var(--muted)}
+.vsuggest button b mark{background:none;color:var(--lime)}
 .btn{
   display:inline-flex;align-items:center;gap:8px;justify-content:center;
   background:var(--violet);color:#fff;font-weight:700;text-decoration:none;
@@ -453,7 +461,8 @@ footer .ltr{direction:ltr;unicode-bidi:embed}
       </nav>
       <div class="vsearch">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input type="search" id="vsearch" placeholder="دوّر باسم الأغنية أو الفنان… (مثال: أم كلثوم، عمر خيرت، ريمكس)" aria-label="بحث في فيديوهات القناة">
+        <input type="search" id="vsearch" placeholder="دوّر باسم الأغنية أو الفنان… (مثال: أم كلثوم، عمر خيرت، ريمكس)" aria-label="بحث في فيديوهات القناة" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="vsuggest">
+        <div class="vsuggest" id="vsuggest" role="listbox" aria-label="اقتراحات البحث" hidden></div>
       </div>
       <a class="btn lime small head-sub" href="https://www.youtube.com/@mazazeek?sub_confirmation=1" target="_blank" rel="noopener">اشترك في القناة</a>
     </div>
@@ -1583,21 +1592,65 @@ footer .ltr{direction:ltr;unicode-bidi:embed}
   var popular=cards.slice().sort(function(a,b){return viewsOf(b)-viewsOf(a);}).slice(0,6);
   buildRow(document.getElementById('rowPopular'),popular);
 
-  // Video filters + search
+  // Video filters + search + autocomplete suggestions
+  // Arabic normalisation: hamza variants -> ا, ة -> ه, ى -> ي, strip
+  // diacritics/tatweel, so "ام كلثوم" finds "أم كلثوم" and vice versa.
+  function normText(s){
+    return (s||'').toLowerCase()
+      .replace(/[\u064b-\u0652\u0670\u0640]/g,'')
+      .replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+      .replace(/\s+/g,' ').trim();
+  }
+  var PL_CAT_NAMES={sharqi:'شرقي',films:'أفلام',series:'مسلسلات',umm:'أم كلثوم',omar:'عمر خيرت'};
+  function cardSearchText(card){
+    var slot=card.querySelector('.player-slot');
+    var id=slot?slot.getAttribute('data-yt'):'';
+    var extra='';
+    if(typeof PL_MAP!=='undefined' && PL_MAP && id && PL_MAP[id]){
+      extra=PL_MAP[id].map(function(k){return PL_CAT_NAMES[k]||k;}).join(' ');
+    }
+    return normText(card.textContent+' '+extra);
+  }
+  function cardId(card){
+    var slot=card.querySelector('.player-slot');
+    return slot?slot.getAttribute('data-yt'):'';
+  }
   var filterBtns=document.querySelectorAll('[data-filter]');
   var searchInput=document.getElementById('vsearch');
+  var suggestBox=document.getElementById('vsuggest');
   var countEl=document.getElementById('vcount');
   var activeFilter='all';
+  var shownIds={};
   function applyVideoFilter(){
-    var q=(searchInput.value||'').trim();
+    var q=normText(searchInput.value||'');
     var shown=0;
+    shownIds={};
     cards.forEach(function(card){
       var cats=(card.getAttribute('data-cat')||'').split(' ');
       var catOk=activeFilter==='all' || cats.indexOf(activeFilter)!==-1;
-      var textOk=!q || card.textContent.indexOf(q)!==-1;
+      var textOk=!q || cardSearchText(card).indexOf(q)!==-1;
       var show=catOk && textOk;
       card.classList.toggle('hide', !show);
-      if(show)shown++;
+      if(show){shown++; shownIds[cardId(card)]=true;}
+    });
+    // The cloned cards in Latest / Most viewed and the playlist
+    // mini-cards are copies of the same videos: filter them too, and
+    // hide a whole row/section when none of its videos match.
+    document.querySelectorAll('#rowLatest .vcard, #rowPopular .vcard').forEach(function(clone){
+      clone.classList.toggle('hide', !shownIds[cardId(clone)]);
+    });
+    document.querySelectorAll('.mini-card').forEach(function(mc){
+      mc.classList.toggle('hide', !shownIds[mc.getAttribute('data-mid')]);
+    });
+    ['latest','popular'].forEach(function(secId){
+      var sec=document.getElementById(secId);
+      if(!sec)return;
+      var any=sec.querySelectorAll('.vcard:not(.hide)').length>0;
+      sec.style.display=(!q || any)?'':'none';
+    });
+    document.querySelectorAll('.cat-block').forEach(function(block){
+      var any=block.querySelectorAll('.mini-card:not(.hide)').length>0;
+      block.style.display=(!q || any)?'':'none';
     });
     countEl.innerHTML='عرض <b>'+shown+'</b> من <b>'+cards.length+'</b> فيديو'+(shown===0?' — مفيش نتائج، جرّب كلمة تانية':'');
   }
@@ -1607,6 +1660,7 @@ footer .ltr{direction:ltr;unicode-bidi:embed}
       b.setAttribute('aria-pressed', b.getAttribute('data-filter')===name?'true':'false');
     });
     applyVideoFilter();
+    renderSuggestions();
     if(scroll){
       var v=document.getElementById('videos');
       if(v)v.scrollIntoView({behavior:'smooth',block:'start'});
@@ -1617,7 +1671,75 @@ footer .ltr{direction:ltr;unicode-bidi:embed}
       setFilter(btn.getAttribute('data-filter'), btn.classList.contains('pl-jump'));
     });
   });
-  searchInput.addEventListener('input',applyVideoFilter);
+  // Autocomplete: as the user types, suggest video titles that start
+  // with the typed letters (prefix match on any word of the title or
+  // the artist), narrowing with every new letter.
+  var activeSuggest=-1;
+  function suggestionList(){
+    var q=normText(searchInput.value||'');
+    if(!q)return [];
+    var out=[];
+    cards.forEach(function(card){
+      if(out.length>=8)return;
+      var h=card.querySelector('h3'), a=card.querySelector('.artist');
+      var title=h?h.textContent.trim():'', artist=a?a.textContent.trim():'';
+      var words=normText(title+' '+artist).split(' ');
+      var starts=words.some(function(w){return w.indexOf(q)===0;});
+      var catOk=activeFilter==='all' || (card.getAttribute('data-cat')||'').split(' ').indexOf(activeFilter)!==-1;
+      if(starts && catOk)out.push({title:title,artist:artist});
+    });
+    return out;
+  }
+  function renderSuggestions(){
+    if(!suggestBox)return;
+    var list=suggestionList();
+    activeSuggest=-1;
+    if(!list.length){suggestBox.hidden=true;searchInput.setAttribute('aria-expanded','false');return;}
+    suggestBox.innerHTML='';
+    list.forEach(function(item,idx){
+      var b=document.createElement('button');
+      b.type='button'; b.setAttribute('role','option');
+      var t=document.createElement('b'); t.textContent=item.title;
+      var s=document.createElement('span'); s.textContent=item.artist;
+      b.appendChild(t); b.appendChild(s);
+      b.addEventListener('mousedown',function(e){
+        e.preventDefault();
+        pickSuggestion(item.title);
+      });
+      suggestBox.appendChild(b);
+    });
+    suggestBox.hidden=false;
+    searchInput.setAttribute('aria-expanded','true');
+  }
+  function pickSuggestion(title){
+    searchInput.value=title;
+    if(suggestBox)suggestBox.hidden=true;
+    searchInput.setAttribute('aria-expanded','false');
+    applyVideoFilter();
+    var v=document.getElementById('videos');
+    if(v)v.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function moveSuggest(d){
+    var items=suggestBox?suggestBox.querySelectorAll('button'):[];
+    if(!items.length)return;
+    activeSuggest=(activeSuggest+d+items.length)%items.length;
+    items.forEach(function(b,i){b.classList.toggle('active',i===activeSuggest);});
+  }
+  searchInput.addEventListener('input',function(){applyVideoFilter();renderSuggestions();});
+  searchInput.addEventListener('focus',renderSuggestions);
+  searchInput.addEventListener('keydown',function(e){
+    if(e.key==='ArrowDown'){e.preventDefault();moveSuggest(1);}
+    else if(e.key==='ArrowUp'){e.preventDefault();moveSuggest(-1);}
+    else if(e.key==='Enter'){
+      var items=suggestBox?suggestBox.querySelectorAll('button'):[];
+      if(activeSuggest>=0 && items[activeSuggest]){e.preventDefault();pickSuggestion(items[activeSuggest].querySelector('b').textContent);}
+      else if(suggestBox)suggestBox.hidden=true;
+    }
+    else if(e.key==='Escape'){if(suggestBox)suggestBox.hidden=true;}
+  });
+  document.addEventListener('click',function(e){
+    if(suggestBox && !e.target.closest('.vsearch'))suggestBox.hidden=true;
+  });
   applyVideoFilter();
 
   // ===== Players =====
