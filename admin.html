@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم مزازيك</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0b0b10;color:#f2f2f2;font-family:"Cairo",system-ui,sans-serif;padding:24px 16px 80px}
+  .wrap{max-width:640px;margin:0 auto}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  .sub{color:#9a9aa5;margin:0 0 24px;font-size:.95rem}
+  .card{background:#16161d;border:1px solid #2a2a35;border-radius:14px;padding:18px;margin-bottom:16px}
+  .card h2{font-size:1.05rem;margin:0 0 12px;color:#D9F24F}
+  label{display:block;font-size:.9rem;color:#c9c9d4;margin:12px 0 5px}
+  input[type=text],input[type=password],textarea{width:100%;background:#0b0b10;border:1px solid #33333f;color:#fff;border-radius:9px;padding:11px 12px;font-size:1rem;font-family:inherit}
+  textarea{resize:vertical;min-height:64px}
+  input[type=range]{width:100%}
+  .row{display:flex;align-items:center;gap:10px}
+  .row input[type=checkbox]{width:20px;height:20px}
+  .sizeval{font-weight:800;color:#D9F24F}
+  button{width:100%;background:#D9F24F;color:#111;border:0;border-radius:12px;padding:15px;font-size:1.15rem;font-weight:800;cursor:pointer;font-family:inherit}
+  button:disabled{opacity:.5;cursor:wait}
+  .ghost{background:#22222c;color:#fff;font-size:.95rem;padding:10px;margin-top:10px}
+  #status{margin-top:16px;padding:14px;border-radius:10px;display:none;font-size:.95rem;line-height:1.7}
+  #status.ok{display:block;background:#12351c;border:1px solid #2c6b3f}
+  #status.err{display:block;background:#3a1414;border:1px solid #7a2b2b}
+  .hint{font-size:.85rem;color:#9a9aa5;margin-top:6px;line-height:1.7}
+  .site-link{display:inline-block;margin-top:14px;color:#D9F24F}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>لوحة تحكم موقع مزازيك</h1>
+  <p class="sub">غيّر من هنا، دوس حفظ وانشر، واستنى دقيقتين وحدّث الموقع.</p>
+
+  <div class="card">
+    <h2>الدخول</h2>
+    <label>توكن GitHub (بيتحفظ في متصفحك بس، مش بيتبعت لحد)</label>
+    <input type="password" id="token" placeholder="الصق التوكن هنا">
+    <p class="hint">التوكن اللي عملته باسم mazazeek-deploy من إعدادات GitHub. من غيره مش هينفع النشر.</p>
+    <button class="ghost" id="loadBtn" type="button">تحميل القيم الحالية من الموقع</button>
+  </div>
+
+  <div class="card">
+    <h2>الجملة اللي فوق العنوان</h2>
+    <label>السطر الأول</label>
+    <input type="text" id="k1" value="مزازيك MAZAZEEK">
+    <div class="row" style="margin-top:10px">
+      <input type="checkbox" id="klogo" checked>
+      <label style="margin:0" for="klogo">حط اللوجو بين الكلمتين</label>
+    </div>
+    <label>السطر الثاني</label>
+    <input type="text" id="k2" value="الصفحة الرسمية لقناة مزازيك على يوتيوب">
+    <label>حجم الجملة: <span class="sizeval" id="sizeVal">3</span> ضعف</label>
+    <input type="range" id="ksize" min="1" max="5" step="0.5" value="3">
+  </div>
+
+  <div class="card">
+    <h2>العنوان الكبير</h2>
+    <label>العنوان (سطر لكل سطر، أول كلمة في السطر الثاني بتبقى بالليموني)</label>
+    <textarea id="title">موسيقى عربية
+بروح جديدة</textarea>
+    <label>السطر اللي تحت العنوان</label>
+    <textarea id="lead">أجمل الأغاني والموسيقى العربية بروح جديدة — استمع وحمّل بجودة عالية.</textarea>
+  </div>
+
+  <button id="saveBtn" type="button">احفظ وانشر على الموقع</button>
+  <div id="status"></div>
+  <a class="site-link" href="https://osamafwz.github.io/mazazeek/" target="_blank">فتح الموقع ←</a>
+</div>
+
+<script>
+const REPO = "osamafwz/mazazeek";
+const BRANCH = "main";
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const LOGO_IMG = '<img src="assets/mazazeek-logo.png" alt="شعار مزازيك">';
+
+$("token").value = localStorage.getItem("mz_token") || "";
+$("token").addEventListener("input", e => localStorage.setItem("mz_token", e.target.value));
+$("ksize").addEventListener("input", e => $("sizeVal").textContent = e.target.value);
+
+function showStatus(ok, html){
+  const s = $("status");
+  s.className = ok ? "ok" : "err";
+  s.innerHTML = html;
+}
+
+async function gh(method, path, body){
+  const r = await fetch("https://api.github.com" + path, {
+    method,
+    headers: {
+      "Authorization": "Bearer " + $("token").value.trim(),
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok) throw new Error((j && j.message) || ("HTTP " + r.status));
+  return j;
+}
+
+function b64(str){ return btoa(unescape(encodeURIComponent(str))); }
+function unb64(str){ return decodeURIComponent(escape(atob(str.replace(/\n/g,"")))); }
+
+$("loadBtn").addEventListener("click", async () => {
+  try{
+    $("loadBtn").disabled = true;
+    const res = await fetch("https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/index.html");
+    if(!res.ok) throw new Error("مش قادر أقرا الموقع دلوقتي");
+    const html = await res.text();
+    const km = html.match(/<p class="hero-kicker">([\s\S]*?)<\/p>/);
+    if(km){
+      const inner = km[1];
+      $("klogo").checked = inner.includes("mazazeek-logo.png");
+      const txt = inner.replace(/<img[^>]*>/g, " ").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      const parts = txt.split(" — ");
+      $("k1").value = parts[0] || txt;
+      $("k2").value = parts[1] || "";
+    }
+    const tm = html.match(/<h1 class="hero-title">([\s\S]*?)<\/h1>/);
+    if(tm) $("title").value = tm[1].replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").trim();
+    const lm = html.match(/<p class="hero-lead">([\s\S]*?)<\/p>/);
+    if(lm) $("lead").value = lm[1].replace(/<[^>]+>/g, "").trim();
+    const sm = html.match(/\.hero-kicker\{[^}]*font-size:clamp\([^,]+,[^,]+,([\d.]+)rem\)/);
+    if(sm){ $("ksize").value = sm[1]; $("sizeVal").textContent = sm[1]; }
+    showStatus(true, "تم تحميل القيم الحالية من الموقع.");
+  }catch(e){ showStatus(false, "خطأ: " + esc(e.message)); }
+  $("loadBtn").disabled = false;
+});
+
+$("saveBtn").addEventListener("click", async () => {
+  if(!$("token").value.trim()){ showStatus(false, "الصق توكن GitHub الأول."); return; }
+  $("saveBtn").disabled = true;
+  showStatus(true, "جاري النشر... استنى شوية.");
+  try{
+    const cur = await gh("GET", "/repos/" + REPO + "/contents/index.html?ref=" + BRANCH);
+    let html = unb64(cur.content);
+
+    // kicker
+    const n = parseFloat($("ksize").value);
+    const small = (n * 0.6).toFixed(2), vw = (n * 1.8).toFixed(1);
+    html = html.replace(/\.hero-kicker\{[^}]*\}/, '.hero-kicker{color:var(--lime);font-weight:900;font-size:clamp(' + small + 'rem,' + vw + 'vw,' + n + 'rem);letter-spacing:.5px;line-height:1.4}');
+    const words = $("k1").value.trim().split(/\s+/);
+    let line1 = $("k1").value.trim();
+    if($("klogo").checked && words.length > 1){
+      line1 = esc(words[0]) + " " + LOGO_IMG + " " + words.slice(1).map(w => '<span dir="ltr">' + esc(w) + '</span>').join(" ");
+    } else if($("klogo").checked){
+      line1 = esc(words[0]) + " " + LOGO_IMG;
+    } else {
+      line1 = words.map(w => /[A-Za-z]/.test(w) ? '<span dir="ltr">' + esc(w) + '</span>' : esc(w)).join(" ");
+    }
+    const kickerHTML = '<p class="hero-kicker">' + line1 + '<br>' + esc($("k2").value.trim()) + '</p>';
+    html = html.replace(/<p class="hero-kicker">[\s\S]*?<\/p>/, kickerHTML);
+
+    // hero title: line 1 plain, line 2 first word lime
+    const tlines = $("title").value.split("\n").map(s => s.trim()).filter(Boolean);
+    let titleHTML = "";
+    if(tlines.length === 1){ titleHTML = esc(tlines[0]); }
+    else{
+      const w2 = tlines[1].split(/\s+/);
+      titleHTML = esc(tlines[0]) + "<br><span class=\"lime\">" + esc(w2[0]) + "</span>" + (w2.length > 1 ? " " + esc(w2.slice(1).join(" ")) : "");
+      if(tlines.length > 2) titleHTML += "<br>" + esc(tlines.slice(2).join(" "));
+    }
+    html = html.replace(/<h1 class="hero-title">[\s\S]*?<\/h1>/, '<h1 class="hero-title">' + titleHTML + '</h1>');
+
+    // hero lead
+    html = html.replace(/<p class="hero-lead">[\s\S]*?<\/p>/, '<p class="hero-lead">' + esc($("lead").value.trim()) + '</p>');
+
+    const out = await gh("PUT", "/repos/" + REPO + "/contents/index.html", {
+      message: "Update site from admin panel",
+      content: b64(html),
+      sha: cur.sha,
+      branch: BRANCH
+    });
+    showStatus(true, "تم النشر بنجاح.<br>استنى دقيقتين وحدّث الموقع، التغيير هيظهر.<br><a style='color:#D9F24F' target='_blank' href='https://github.com/" + REPO + "/commit/" + out.commit.sha + "'>رابط التعديل على GitHub</a>");
+  }catch(e){ showStatus(false, "النشر فشل: " + esc(e.message) + "<br>اتأكد إن التوكن صحيح ولسه شغال."); }
+  $("saveBtn").disabled = false;
+});
+</script>
+</body>
+</html>
