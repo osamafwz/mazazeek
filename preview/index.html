@@ -103,9 +103,9 @@ button{font-family:inherit}
 .railnav svg{width:15px;height:15px;fill:currentColor}
 /* arrows only where a mouse is used, on the wide layout */
 @media (min-width:900px) and (hover:hover) and (pointer:fine){
-  .railwrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:6px;align-items:center}
-  .railnav{display:none;align-items:center;justify-content:center;width:30px;height:78px;padding:0;border:1px solid var(--c5);border-radius:8px;background:rgba(10,40,65,.94);color:var(--c7);cursor:pointer}
-  .railnav.show{display:flex}
+  .railwrap{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;column-gap:6px;align-items:center}
+  .railnav{display:flex;visibility:hidden;align-items:center;justify-content:center;width:30px;height:78px;padding:0;border:1px solid var(--c5);border-radius:8px;background:rgba(10,40,65,.94);color:var(--c7);cursor:pointer}
+  .railnav.show{visibility:visible}
   .railnav:hover{background:var(--c4)}
   .railnav:active{background:var(--c3)}
 }
@@ -159,7 +159,7 @@ button{font-family:inherit}
   .nowbar{padding:8px 6px}
   .nowtxt .ttl{font-size:13.5px}
   .feed{overflow:visible;max-width:1240px;margin:0 auto;padding:0 22px}
-  .hero{padding:36px 0 22px;background:radial-gradient(120% 130% at 50% -12%,rgba(45,95,134,.30),rgba(3,33,58,0) 100%)}
+  .hero{padding:36px 0 22px;background:none}
   .hero .s{font-size:40px}
   .hero .k{font-size:11px;letter-spacing:.42em}
   .searchwrap{height:46px;margin:4px auto 0;max-width:680px}
