@@ -458,7 +458,15 @@ button{font-family:inherit}
   }
   (function(){
     var hp=$('#heroPlay'), hb=$('#heroBrowse');
-    if(hp) hp.addEventListener('click',function(e){ e.preventDefault(); var c=document.querySelector('.card'); if(c) c.click(); });
+    if(hp) hp.addEventListener('click',function(e){
+      e.preventDefault();
+      var fid=(data&&data.site&&data.site.featured)||'';
+      var c=fid?document.querySelector('.card[data-id="'+fid+'"]'):null;
+      if(!c) c=document.querySelector('.card');
+      if(c){ c.click(); }
+      window.scrollTo({top:0,behavior:'smooth'});
+      if(feed) feed.scrollTo({top:0,behavior:'smooth'});
+    });
     if(hb) hb.addEventListener('click',function(e){ e.preventDefault(); var f=document.querySelector('.feedhead'); if(f) f.scrollIntoView({behavior:'smooth',block:'start'}); });
   })();
   qEl.addEventListener('input',applySearch);
