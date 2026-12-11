@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>مزازيك — لوحة التحكم</title>
+<link rel="icon" type="image/png" href="assets/mazazeek-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070C; --bg2:#0B0B13; --panel:#12121D; --panel2:#181826; --panel3:#1F1F30;
+  --ink:#F7F7F2; --soft:#C6C6D4; --muted:#8E8EA3;
+  --lime:#D9F24F; --lime-deep:#AEC92B; --lime-ink:#141603;
+  --violet:#7C3AED; --violet2:#A855F7; --violet-deep:#4C1D95;
+  --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.20);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;
+  display:flex;flex-direction:column;height:100dvh;overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+
+/* ---------- الشريط العلوي ---------- */
+.bar{
+  flex:0 0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line2);
+}
+.bar .id{display:flex;align-items:center;gap:9px;font-weight:800}
+.bar .id img{width:28px;height:28px;border-radius:50%}
+.bar .id small{font-weight:600;font-size:11px;color:var(--muted);letter-spacing:.02em}
+.bar .sp{flex:1 1 auto}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px;border-radius:10px;
+  border:1px solid var(--line2);background:transparent;color:var(--ink);
+  font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap;
+}
+.btn:hover{border-color:var(--lime);color:var(--lime)}
+.btn.primary{background:var(--lime);border-color:var(--lime);color:var(--lime-ink);font-weight:800}
+.btn.primary:hover{background:var(--lime-deep);border-color:var(--lime-deep);color:var(--lime-ink)}
+.btn.danger:hover{border-color:#F87171;color:#F87171}
+
+/* ---------- التقسيم ---------- */
+main{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr) 420px;min-height:0}
+#stage{position:relative;display:flex;flex-direction:column;min-width:0;background:#05050A}
+.devbar{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 12px;
+  border-bottom:1px solid var(--line);background:var(--bg2);
+}
+.devbar .lbl{font-size:11px;color:var(--muted);font-weight:600;margin-inline-end:4px}
+.dev{
+  height:28px;padding:0 11px;border-radius:8px;border:1px solid var(--line2);
+  background:transparent;color:var(--soft);font-size:11.5px;font-weight:700;cursor:pointer;
+}
+.dev.on{background:var(--violet-deep);border-color:var(--violet);color:#fff}
+.frameWrap{flex:1 1 auto;overflow:hidden;position:relative;display:flex;justify-content:center;align-items:flex-start;padding:10px}
+#pv{
+  border:1px solid var(--line2);border-radius:12px;background:#000;
+  transform-origin:top center;box-shadow:0 20px 50px rgba(0,0,0,.6);
+}
+
+/* ---------- اللوحة ---------- */
+#panel{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-inline-start:1px solid var(--line2)}
+.tabs{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 12px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);
+  background:transparent;color:var(--soft);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.tab.on{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+#secWrap{flex:1 1 auto;overflow-y:auto;padding:14px 14px 40px}
+.grp{margin-bottom:18px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2)}
+.grp > h3{
+  font-size:12.5px;font-weight:800;padding:11px 13px;background:var(--panel3);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;
+}
+.grp > h3 .hint{font-size:10.5px;font-weight:600;color:var(--muted);margin-inline-start:auto}
+.grp .body{padding:12px 13px}
+.field{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.field:last-child{margin-bottom:0}
+.field label{flex:0 0 42%;font-size:12px;font-weight:600;color:var(--soft);line-height:1.35}
+.field .ctl{flex:1 1 auto;display:flex;align-items:center;gap:8px;min-width:0}
+input[type=text],input[type=number],select,textarea{
+  width:100%;background:#0A0A12;border:1px solid var(--line2);border-radius:9px;
+  padding:8px 10px;font-size:12.5px;font-weight:600;color:var(--ink);outline:0;
+}
+input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{border-color:var(--lime)}
+textarea{min-height:64px;resize:vertical;line-height:1.6}
+input[type=color]{width:38px;height:32px;padding:0;border:1px solid var(--line2);border-radius:8px;background:#0A0A12;cursor:pointer}
+input[type=range]{flex:1 1 auto;accent-color:var(--lime);height:22px}
+.val{flex:0 0 auto;min-width:46px;text-align:center;font-size:11px;font-weight:700;color:var(--lime);font-variant-numeric:tabular-nums}
+.sw{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.sw input{position:absolute;opacity:0;pointer-events:none}
+.sw i{width:38px;height:22px;border-radius:999px;background:#2A2A3C;border:1px solid var(--line2);position:relative;transition:.15s}
+.sw i::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:16px;height:16px;border-radius:50%;background:#8E8EA3;transition:.15s}
+.sw input:checked + i{background:var(--lime-deep);border-color:var(--lime)}
+.sw input:checked + i::after{inset-inline-start:18px;background:var(--lime-ink)}
+.rowlist .row{
+  display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);
+}
+.rowlist .row:last-child{border-bottom:0}
+.rowlist .row .nm{flex:1 1 auto;min-width:0}
+.rowlist .row .nm input{font-size:12px}
+.rowlist .row .mv{display:flex;gap:3px}
+.mv button{
+  width:26px;height:26px;border-radius:7px;border:1px solid var(--line2);background:transparent;
+  color:var(--soft);font-size:12px;cursor:pointer;line-height:1;
+}
+.mv button:hover{border-color:var(--lime);color:var(--lime)}
+.rowlist .row .tag{font-size:10px;color:var(--muted);font-weight:600;white-space:nowrap}
+.searchbox{margin-bottom:9px}
+details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4px 0;color:var(--lime)}
+.worksList{max-height:320px;overflow-y:auto;margin-top:8px;padding-inline-end:4px}
+.worksList .row{border-bottom:1px solid var(--line)}
+.note{font-size:11px;color:var(--muted);line-height:1.7;margin-top:10px}
+.toast{
+  position:fixed;inset-inline:0;bottom:18px;margin-inline:auto;width:max-content;max-width:80vw;
+  background:var(--lime);color:var(--lime-ink);font-size:12.5px;font-weight:800;
+  padding:9px 18px;border-radius:999px;opacity:0;transform:translateY(8px);transition:.22s;pointer-events:none;z-index:99;
+}
+.toast.on{opacity:1;transform:none}
+
+@media (max-width:900px){
+  main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  #stage{min-height:0}
+  #panel{border-inline-start:0;border-top:1px solid var(--line2)}
+  .frameWrap{padding:6px}
+  .bar{padding:8px 10px;gap:8px}
+  .bar .id small{display:none}
+  .btn{height:32px;padding:0 11px;font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="id">
+    <img src="assets/mazazeek-logo.png" alt="">
+    <span>مزازيك</span>
+    <small>لوحة التحكم — كل تفصيلة في الموقع</small>
+  </div>
+  <div class="sp"></div>
+  <button class="btn primary" id="btnExport" type="button">⬇ تصدير الإعدادات</button>
+  <button class="btn" id="btnImport" type="button">استيراد ملف</button>
+  <button class="btn danger" id="btnReset" type="button">إرجاع الافتراضي</button>
+  <a class="btn" href="index.html" target="_blank" rel="noopener">فتح الموقع ↗</a>
+  <input id="fileIn" type="file" accept="application/json,.json" hidden>
+</div>
+
+<main>
+  <section id="stage">
+    <div class="devbar">
+      <span class="lbl">المعاينة:</span>
+      <button class="dev on" type="button" data-w="390" data-h="844">موبايل</button>
+      <button class="dev" type="button" data-w="768" data-h="1024">تابلت</button>
+      <button class="dev" type="button" data-w="1440" data-h="900">كمبيوتر</button>
+      <span class="sp" style="flex:1 1 auto"></span>
+      <button class="dev" id="btnReload" type="button">↻ تحديث المعاينة</button>
+    </div>
+    <div class="frameWrap" id="frameWrap">
+      <iframe id="pv" src="index.html?preview=1" title="معاينة الموقع"></iframe>
+    </div>
+  </section>
+
+  <aside id="panel">
+    <div class="tabs" id="tabs"></div>
+    <div id="secWrap"></div>
+  </aside>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="theme.js"></script>
+<script>
+(function(){
+  'use strict';
+  var T = window.MazTheme;
+  var cfg = T.load();
+  var DATA = null;
+  var $ = function(s){ return document.querySelector(s); };
+  var pv = $('#pv'), wrap = $('#frameWrap'), secWrap = $('#secWrap'), tabsEl = $('#tabs');
+  var saveT = null;
+
+  /* نعلّم إن الجهاز ده جهاز المالك، فالشريط بيديله رابط صغير للوحة */
+  try { localStorage.setItem('maz.owner','1'); } catch(e){}
+
+  /* ---------------- المعاينة ---------------- */
+  function post(){
+    try { pv.contentWindow.postMessage({ type:'maz-config', cfg:cfg }, location.origin); } catch(e){}
+  }
+  function commit(){
+    clearTimeout(saveT);
+    saveT = setTimeout(function(){ T.save(cfg); }, 160);
+    post();
+  }
+  function fit(){
+    var pane = wrap.clientWidth - 20, paneH = wrap.clientHeight - 20;
+    var w = +pv.dataset.w, h = +pv.dataset.h;
+    var s = Math.min(1, pane / w, paneH / h);
+    pv.style.width = w + 'px';
+    pv.style.height = h + 'px';
+    pv.style.transform = 'scale(' + s + ')';
+    pv.style.marginBottom = (h * s - h) + 'px';
+  }
+  pv.dataset.w = 390; pv.dataset.h = 844;
+  pv.addEventListener('load', function(){ fit(); post(); });
+  window.addEventListener('resize', fit);
+
+  Array.prototype.forEach.call(document.querySelectorAll('.dev[data-w]'), function(b){
+    b.addEventListener('click', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.dev[data-w]'), function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      pv.dataset.w = b.dataset.w; pv.dataset.h = b.dataset.h;
+      fit(); post();
+    });
+  });
+  $('#btnReload').addEventListener('click', function(){ pv.src = 'index.html?preview=1&t=' + Date.now(); });
+
+  /* ---------------- أدوات الواجهة ---------------- */
+  var toastT;
+  function toast(m){
+    var el = $('#toast'); el.textContent = m; el.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(function(){ el.classList.remove('on'); }, 2200);
+  }
+  function el(tag, cls, html){ var e = document.createElement(tag); if(cls) e.className = cls; if(html!=null) e.innerHTML = html; return e; }
+
+  function field(label, control){
+    var f = el('div','field');
+    var l = el('label'); l.textContent = label;
+    var c = el('div','ctl'); c.appendChild(control);
+    f.appendChild(l); f.appendChild(c);
+    return f;
+  }
+  function textInput(path, opts){
+    opts = opts || {};
+    var inp = el(opts.area ? 'textarea' : 'input');
+    if(!opts.area) inp.type = 'text';
+    inp.value = T.get(cfg, path) || '';
+    inp.addEventListener('input', function(){ T.set(cfg, path, inp.value); commit(); });
+    return inp;
+  }
+  function swInput(path){
+    var l = el('label','sw');
+    var i = el('input'); i.type = 'checkbox'; i.checked = !!T.get(cfg, path);
+    var s = el('i');
+    i.addEventListener('change', function(){ T.set(cfg, path, i.checked); commit(); });
+    l.appendChild(i); l.appendChild(s);
+    return l;
+  }
+  function rangeInput(path, min, max, step){
+    var box = el('div','ctl');
+    var r = el('input'); r.type = 'range'; r.min = min; r.max = max; r.step = step;
+    var v = T.get(cfg, path); r.value = (v == null ? 1 : v);
+    var out = el('span','val', Number(r.value).toFixed(2).replace(/0$/,''));
+    r.addEventListener('input', function(){
+      var n = parseFloat(r.value); T.set(cfg, path, n);
+      out.textContent = n.toFixed(2).replace(/0$/,'');
+      commit();
+    });
+    box.appendChild(r); box.appendChild(out);
+    return box;
+  }
+  function numInput(path, min, max, step){
+    var i = el('input'); i.type = 'number'; i.min = min; i.max = max; i.step = step || 1;
+    i.value = T.get(cfg, path);
+    i.addEventListener('input', function(){
+      var n = parseFloat(i.value); if(isNaN(n)) return; T.set(cfg, path, n); commit();
+    });
+    return i;
+  }
+  function selInput(path, options){
+    var s = el('select');
+    options.forEach(function(o){
+      var op = el('option'); op.value = o.v; op.textContent = o.t;
+      if(String(T.get(cfg, path)) === String(o.v)) op.selected = true;
+      s.appendChild(op);
+    });
+    s.addEventListener('change', function(){ T.set(cfg, path, s.value); commit(); });
+    return s;
+  }
+  function colorInput(path, isText){
+    var box = el('div','ctl');
+    if(isText){
+      var t = el('input'); t.type='text'; t.value = T.get(cfg, path) || '';
+      t.addEventListener('input', function(){ T.set(cfg, path, t.value); commit(); });
+      box.appendChild(t);
+      return box;
+    }
+    var c = el('input'); c.type = 'color'; c.value = T.get(cfg, path) || '#000000';
+    var t2 = el('input'); t2.type = 'text'; t2.value = T.get(cfg, path) || '';
+    c.addEventListener('input', function(){ t2.value = c.value; T.set(cfg, path, c.value); commit(); });
+    t2.addEventListener('input', function(){ if(/^#[0-9a-f]{6}$/i.test(t2.value)) c.value = t2.value; T.set(cfg, path, t2.value); commit(); });
+    box.appendChild(c); box.appendChild(t2);
+    return box;
+  }
+
+  /* ---------------- بناء الأقسام ---------------- */
+  var SECTIONS = [
+    { id:'text',  title:'النصوص',     build: buildText },
+    { id:'menus', title:'القوائم',    build: buildMenus },
+    { id:'type',  title:'الخطوط',     build: buildType },
+    { id:'colors',title:'الألوان',    build: buildColors },
+    { id:'logo',  title:'اللوجو',     build: buildLogo },
+    { id:'layout',title:'التخطيط',    build: buildLayout },
+    { id:'buttons',title:'الأزرار',   build: buildButtons }
+  ];
+
+  function group(title, hint){
+    var g = el('div','grp');
+    var h = el('h3');
+    h.textContent = title;
+    if(hint){ var s = el('span','hint'); s.textContent = hint; h.appendChild(s); }
+    var b = el('div','body');
+    g.appendChild(h); g.appendChild(b);
+    return { root:g, body:b };
+  }
+
+  function buildText(){
+    var frag = document.createDocumentFragment();
+    var g1 = group('الشريط العلوي');
+    g1.body.appendChild(field('اسم الموقع (عربي)', textInput('text.brandAr')));
+    g1.body.appendChild(field('الاسم اللاتيني', textInput('text.brandEn')));
+    g1.body.appendChild(field('زرار الشير', textInput('text.shareTop')));
+    g1.body.appendChild(field('زرار اليوتيوب', textInput('text.ytPill')));
+    frag.appendChild(g1.root);
+
+    var g2 = group('الهيرو');
+    g2.body.appendChild(field('مزازيك (عربي)', textInput('text.kickerAr')));
+    g2.body.appendChild(field('MAZAZEEK (لاتيني)', textInput('text.kickerEn')));
+    g2.body.appendChild(field('سطر تحت اللوجو', textInput('text.kickerSub')));
+    g2.body.appendChild(field('العنوان — سطر ١', textInput('text.title1')));
+    g2.body.appendChild(field('العنوان — الكلمة الليمون', textInput('text.title2')));
+    g2.body.appendChild(field('العنوان — سطر ١ تكمله', textInput('text.title3')));
+    g2.body.appendChild(field('الوصف', textInput('text.lead', {area:true})));
+    g2.body.appendChild(field('عدد الفيديوهات', textInput('text.metaVideos')));
+    g2.body.appendChild(field('عدد المشتركين', textInput('text.metaSubs')));
+    g2.body.appendChild(field('الأكثر مشاهدة', textInput('text.metaTop')));
+    g2.body.appendChild(field('زرار الفيديو المميز', textInput('text.play')));
+    g2.body.appendChild(field('زرار تصفح القوائم', textInput('text.browse')));
+    frag.appendChild(g2.root);
+
+    var g3 = group('الأرشيف والمشغّل');
+    g3.body.appendChild(field('نص البحث', textInput('text.searchPh')));
+    g3.body.appendChild(field('عنوان الأرشيف', textInput('text.archive')));
+    g3.body.appendChild(field('وحدة العدّ', textInput('text.countUnit')));
+    g3.body.appendChild(field('زرار تشغيل الكل', textInput('text.playAll')));
+    g3.body.appendChild(field('زرار التحميل', textInput('text.download')));
+    g3.body.appendChild(field('سطر الهدية', textInput('text.hint')));
+    g3.body.appendChild(field('بادئة «الآن»', textInput('text.nowPrefix')));
+    g3.body.appendChild(field('نص «الآن» قبل التشغيل', textInput('text.nowIdle')));
+    frag.appendChild(g3.root);
+
+    var g4 = group('الفوتر');
+    g4.body.appendChild(field('مزازيك', textInput('text.footName')));
+    g4.body.appendChild(field('MAZAZEEK', textInput('text.footEn')));
+    g4.body.appendChild(field('السطر التعريفي', textInput('text.footTag', {area:true})));
+    g4.body.appendChild(field('زرار يوتيوب', textInput('text.ytFoot')));
+    g4.body.appendChild(field('ملاحظة أسفل الصفحة', textInput('text.footNote')));
+    frag.appendChild(g4.root);
+    return frag;
+  }
+
+  function buildType(){
+    var frag = document.createDocumentFragment();
+    var g0 = group('عام');
+    var fonts = T.FONTS.map(function(f){ return { v:f, t:f }; });
+    g0.body.appendChild(field('نوع الخط', selInput('type.family', fonts)));
+    g0.body.appendChild(field('مقياس سطور العناوين', rangeInput('type.size.heroTitle', 0.6, 1.6, 0.02)));
+    frag.appendChild(g0.root);
+
+    var g = group('حجم ووزن كل نص', 'المقياس 1.00 = الحجم الحالي بالظبط');
+    var labels = {
+      kicker:'مزازيك + MAZAZEEK (الهيرو)', heroTitle:'عنوان الهيرو', heroLead:'وصف الهيرو',
+      heroMeta:'سطر الأرقام', btn:'الأزرار', catTitle:'عناوين القوائم', cardTitle:'عناوين الأعمال',
+      feedTitle:'عنوان الأرشيف', search:'نص البحث', playAll:'تشغيل الكل', nowTitle:'شريط التشغيل',
+      footName:'اسم الفوتر', footTag:'سطر الفوتر', brandAr:'اسم الهيدر (عربي)',
+      brandEn:'اسم الهيدر (لاتيني)', ytPill:'زرار اليوتيوب'
+    };
+    var weights = [{v:400,t:'عادي'},{v:600,t:'نصف عريض'},{v:700,t:'عريض'},{v:800,t:'أعرض'},{v:900,t:'أقصى'}];
+    Object.keys(labels).forEach(function(k){
+      var row = el('div','field');
+      var l = el('label'); l.textContent = labels[k];
+      var c = el('div','ctl');
+      c.appendChild(rangeInput('type.size.' + k, 0.6, 1.8, 0.02));
+      var wsel = selInput('type.weight.' + k, weights);
+      wsel.style.maxWidth = '104px';
+      if(T.get(cfg,'type.weight.'+k) == null){ wsel.value = String(T.ROLES[k].w); }
+      c.appendChild(wsel);
+      row.appendChild(l); row.appendChild(c);
+      g.body.appendChild(row);
+    });
+    frag.appendChild(g.root);
+    return frag;
+  }
+
+  function buildColors(){
+    var frag = document.createDocumentFragment();
+    var names = {
+      bg:'خلفية الموقع', bg2:'خلفية ثانية', panel:'البانل', panel2:'البانل ٢', panel3:'البانل ٣',
+      ink:'لون النص الأساسي', soft:'نص ناعم', muted:'نص خافت',
+      lime:'الليمون (الأساسي)', limeDeep:'ليمون غامق', limeInk:'حبر على الليمون',
+      violet:'البنفسجي', violet2:'بنفسجي فاتح', violetDeep:'بنفسجي غامق',
+      line:'الخطوط الفاصلة', line2:'الخطوط الفاصلة ٢'
+    };
+    var g = group('ألوان الموقع', 'نفس بالِت اللوجو');
+    Object.keys(names).forEach(function(k){
+      var isText = (k === 'line' || k === 'line2');
+      g.body.appendChild(field(names[k], colorInput('colors.' + k, isText)));
+    });
+    frag.appendChild(g.root);
+    return frag;
+  }
+
+  function buildLogo(){
+    var frag = document.createDocumentFragment();
+    var g1 = group('الهيدر');
+    g1.body.appendChild(field('اللوجو ظاهر', swInput('logo.headerShow')));
+    g1.body.appendChild(field('حجم اللوجو', rangeInput('logo.headerSize', 0.5, 2, 0.05)));
+    frag.appendChild(g1.root);
+
+    var g2 = group('الهيرو');
+    g2.body.appendChild(field('اللوجو ظاهر', swInput('logo.heroShow')));
+    g2.body.appendChild(field('حجم اللوجو', rangeInput('logo.heroSize', 0.5, 3, 0.05)));
+    frag.appendChild(g2.root);
+
+    var g3 = group('الفوتر');
+    g3.body.appendChild(field('اللوجو ظاهر', swInput('logo.footShow')));
+    g3.body.appendChild(field('حجم اللوجو', rangeInput('logo.footSize', 0.4, 2, 0.05)));
+    frag.appendChild(g3.root);
+
+    var g4 = group('أماكن تانية');
+    g4.body.appendChild(field('لوجو شريط التشغيل', swInput('logo.nowShow')));
+    g4.body.appendChild(field('لوجو عنوان الأرشيف', swInput('logo.feedShow')));
+    frag.appendChild(g4.root);
+    return frag;
+  }
+
+  function moveRow(list, i, dir){
+    var j = i + dir;
+    if(j < 0 || j >= list.length) return false;
+    var t = list[i]; list[i] = list[j]; list[j] = t;
+    return true;
+  }
+
+  function buildLayout(){
+    var frag = document.createDocumentFragment();
+    var SECN = { hero:'الهيرو', search:'البحث', head:'عنوان الأرشيف', cats:'القوائم', foot:'الفوتر' };
+    var g1 = group('ترتيب الأقسام', 'بترتيب الصفحة من فوق لتحت');
+    var list = el('div','rowlist');
+    function drawOrder(){
+      list.innerHTML = '';
+      (cfg.layout.order || []).forEach(function(k, i){
+        var r = el('div','row');
+        var nm = el('div','nm');
+        var s = el('span'); s.textContent = SECN[k] || k; s.style.fontSize = '12px'; s.style.fontWeight = '700';
+        nm.appendChild(s);
+        var mv = el('div','mv');
+        var up = el('button'); up.type='button'; up.textContent='▲'; up.title='فوق';
+        var dn = el('button'); dn.type='button'; dn.textContent='▼'; dn.title='تحت';
+        up.addEventListener('click', function(){ if(moveRow(cfg.layout.order, i, -1)){ commit(); drawOrder(); } });
+        dn.addEventListener('click', function(){ if(moveRow(cfg.layout.order, i, 1)){ commit(); drawOrder(); } });
+        mv.appendChild(up); mv.appendChild(dn);
+        r.appendChild(nm); r.appendChild(mv);
+        list.appendChild(r);
+      });
+    }
+    drawOrder();
+    g1.body.appendChild(list);
+    frag.appendChild(g1.root);
+
+    var g2 = group('إظهار / إخفاء الأقسام');
+    Object.keys(SECN).forEach(function(k){
+      var l = el('label','sw');
+      var i = el('input'); i.type='checkbox'; i.checked = !(cfg.layout.hidden && cfg.layout.hidden[k]);
+      var s = el('i');
+      i.addEventListener('change', function(){
+        cfg.layout.hidden = cfg.layout.hidden || {};
+        cfg.layout.hidden[k] = !i.checked;
+        commit();
+      });
+      l.appendChild(i); l.appendChild(s);
+      var row = el('div','field');
+      var lab = el('label'); lab.textContent = SECN[k];
+      var c = el('div','ctl'); c.appendChild(l);
+      row.appendChild(lab); row.appendChild(c);
+      g2.body.appendChild(row);
+    });
+    frag.appendChild(g2.root);
+
+    var g3 = group('المسافات والمحاذاة');
+    g3.body.appendChild(field('مساحة الهيرو', rangeInput('layout.heroPad', 0.4, 2, 0.05)));
+    g3.body.appendChild(field('المسافة بين القوائم', rangeInput('layout.catGap', 0.4, 2.5, 0.05)));
+    g3.body.appendChild(field('عرض كروت الأعمال', rangeInput('layout.cardW', 0.7, 1.6, 0.05)));
+    g3.body.appendChild(field('محاذاة الهيرو', selInput('layout.heroAlign', [{v:'start',t:'يمين'},{v:'center',t:'في النص'}])));
+    frag.appendChild(g3.root);
+    return frag;
+  }
+
+  function buildButtons(){
+    var frag = document.createDocumentFragment();
+    var g1 = group('أزرار الشريط العلوي');
+    g1.body.appendChild(field('زرار الشير ظاهر', swInput('buttons.shareShow')));
+    g1.body.appendChild(field('زرار اليوتيوب ظاهر', swInput('buttons.ytShow')));
+    var orderRow = el('div','rowlist');
+    function drawBar(){
+      orderRow.innerHTML = '';
+      var NAMES = { share:'زرار الشير', yt:'زرار اليوتيوب' };
+      (cfg.buttons.barOrder || []).forEach(function(k, i){
+        var r = el('div','row');
+        var nm = el('div','nm');
+        var s = el('span'); s.textContent = NAMES[k] || k; s.style.fontSize='12px'; s.style.fontWeight='700';
+        nm.appendChild(s);
+        var mv = el('div','mv');
+        var up = el('button'); up.type='button'; up.textContent='▲';
+        var dn = el('button'); dn.type='button'; dn.textContent='▼';
+        up.addEventListener('click', function(){ if(moveRow(cfg.buttons.barOrder, i, -1)){ commit(); drawBar(); } });
+        dn.addEventListener('click', function(){ if(moveRow(cfg.buttons.barOrder, i, 1)){ commit(); drawBar(); } });
+        mv.appendChild(up); mv.appendChild(dn);
+        r.appendChild(nm); r.appendChild(mv);
+        orderRow.appendChild(r);
+      });
+    }
+    drawBar();
+    g1.body.appendChild(orderRow);
+    frag.appendChild(g1.root);
+
+    var g2 = group('شكل الأزرار');
+    g2.body.appendChild(field('استدارة الحواف (px)', numInput('buttons.radius', 0, 999, 1)));
+    g2.body.appendChild(field('كبر/صغّر الحشو', rangeInput('buttons.btnPad', 0.5, 2, 0.05)));
+    frag.appendChild(g2.root);
+    return frag;
+  }
+
+  function buildMenus(){
+    var frag = document.createDocumentFragment();
+    var g = group('أسماء القوائم وترتيبها', 'نفس القوائم اللي في data.json');
+    var note = el('div','note', 'لو غيّرت الاسم هنا بيتغيّر على الموقع من غير ما تلمس data.json. الترتيب من فوق لتحت زي ما هو في الصفحة.');
+    g.body.appendChild(note);
+    var list = el('div','rowlist');
+    g.body.appendChild(list);
+    frag.appendChild(g.root);
+
+    function draw(){
+      list.innerHTML = '';
+      if(!DATA){ list.textContent = 'بيتم تحميل القوائم…'; return; }
+      var cats = DATA.categories.slice();
+      var byId = {};
+      cats.forEach(function(c){ byId[c.id] = c; });
+      var order = (cfg.menus.order && cfg.menus.order.length) ? cfg.menus.order.slice() : cats.map(function(c){ return c.id; });
+      cats.forEach(function(c){ if(order.indexOf(c.id) < 0) order.push(c.id); });
+      cfg.menus.order = order;
+      order.forEach(function(id, i){
+        var c = byId[id]; if(!c) return;
+        var r = el('div','row');
+        var nm = el('div','nm');
+        var inp = el('input'); inp.type='text';
+        inp.value = (cfg.menus.labels && cfg.menus.labels[id]) || c.name;
+        inp.addEventListener('input', function(){
+          cfg.menus.labels = cfg.menus.labels || {};
+          if(inp.value === c.name) delete cfg.menus.labels[id];
+          else cfg.menus.labels[id] = inp.value;
+          commit();
+        });
+        nm.appendChild(inp);
+        var mv = el('div','mv');
+        var up = el('button'); up.type='button'; up.textContent='▲';
+        var dn = el('button'); dn.type='button'; dn.textContent='▼';
+        up.addEventListener('click', function(){ if(moveRow(cfg.menus.order, i, -1)){ commit(); draw(); } });
+        dn.addEventListener('click', function(){ if(moveRow(cfg.menus.order, i, 1)){ commit(); draw(); } });
+        mv.appendChild(up); mv.appendChild(dn);
+        var sw = el('label','sw');
+        var ci = el('input'); ci.type='checkbox';
+        ci.checked = !(cfg.menus.hidden && cfg.menus.hidden[id]);
+        var si = el('i');
+        ci.addEventListener('change', function(){
+          cfg.menus.hidden = cfg.menus.hidden || {};
+          if(ci.checked) delete cfg.menus.hidden[id]; else cfg.menus.hidden[id] = true;
+          commit();
+        });
+        sw.appendChild(ci); sw.appendChild(si);
+        r.appendChild(nm); r.appendChild(sw); r.appendChild(mv);
+        list.appendChild(r);
+      });
+    }
+    draw();
+
+    var g2 = group('أسماء الأعمال', 'كل فيديو في المكتبة — اسمه زي ما يظهر تحت الكارت');
+    var d = el('details','works');
+    var sum = el('summary'); sum.textContent = 'افتح قائمة الـ 59 عمل';
+    d.appendChild(sum);
+    var box = el('div','searchbox');
+    var q = el('input'); q.type='text'; q.placeholder='دوّر على اسم…';
+    box.appendChild(q);
+    d.appendChild(box);
+    var wl = el('div','worksList');
+    d.appendChild(wl);
+    g2.body.appendChild(d);
+    frag.appendChild(g2.root);
+
+    function drawWorks(){
+      wl.innerHTML = '';
+      if(!DATA) return;
+      var term = (q.value || '').trim();
+      DATA.works.forEach(function(w){
+        if(term && w.title.indexOf(term) < 0) return;
+        var r = el('div','row');
+        var nm = el('div','nm');
+        var inp = el('input'); inp.type='text';
+        var ov = cfg.works && cfg.works[w.id];
+        inp.value = (ov && ov.title) || w.title;
+        inp.addEventListener('input', function(){
+          cfg.works = cfg.works || {};
+          var o = cfg.works[w.id] || {};
+          if(inp.value === w.title) delete o.title; else o.title = inp.value;
+          if(Object.keys(o).length) cfg.works[w.id] = o; else delete cfg.works[w.id];
+          commit();
+        });
+        nm.appendChild(inp);
+        var sw = el('label','sw');
+        var ci = el('input'); ci.type='checkbox'; ci.checked = !(ov && ov.hidden);
+        var si = el('i');
+        ci.addEventListener('change', function(){
+          cfg.works = cfg.works || {};
+          var o = cfg.works[w.id] || {};
+          if(ci.checked) delete o.hidden; else o.hidden = true;
+          if(Object.keys(o).length) cfg.works[w.id] = o; else delete cfg.works[w.id];
+          commit();
+        });
+        sw.appendChild(ci); sw.appendChild(si);
+        r.appendChild(nm); r.appendChild(sw);
+        wl.appendChild(r);
+      });
+    }
+    q.addEventListener('input', drawWorks);
+    drawWorks();
+    return frag;
+  }
+
+  /* ---------------- التبويبات ---------------- */
+  function show(id){
+    Array.prototype.forEach.call(tabsEl.children, function(b){ b.classList.toggle('on', b.dataset.id === id); });
+    secWrap.innerHTML = '';
+    var s = SECTIONS.filter(function(x){ return x.id === id; })[0];
+    if(!s) return;
+    secWrap.appendChild(s.build());
+    secWrap.scrollTop = 0;
+  }
+  SECTIONS.forEach(function(s){
+    var b = el('button','tab'); b.type = 'button'; b.dataset.id = s.id; b.textContent = s.title;
+    b.addEventListener('click', function(){ show(s.id); });
+    tabsEl.appendChild(b);
+  });
+  show('text');
+
+  /* ---------------- تصدير / استيراد / إرجاع ---------------- */
+  $('#btnExport').addEventListener('click', function(){
+    var payload = { _note:'ملف إعدادات موقع مزازيك — سلّمه لإنستنكت وهو يخبزه للموقع كله', v:1, config:cfg };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'mazazik-config.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast('تم تصدير ملف الإعدادات');
+  });
+  $('#btnImport').addEventListener('click', function(){ $('#fileIn').click(); });
+  $('#fileIn').addEventListener('change', function(){
+    var f = this.files && this.files[0]; if(!f) return;
+    var fr = new FileReader();
+    fr.onload = function(){
+      try {
+        var j = JSON.parse(fr.result);
+        cfg = T.merge(T.DEFAULTS, j.config || j);
+        T.save(cfg); commit(); show(document.querySelector('.tab.on').dataset.id);
+        toast('تم استيراد الإعدادات');
+      } catch(e){ toast('الملف مش مقروء'); }
+    };
+    fr.readAsText(f);
+    this.value = '';
+  });
+  $('#btnReset').addEventListener('click', function(){
+    if(!confirm('ترجّع الموقع لشكله الأصلي وتلغي كل التعديلات؟')) return;
+    T.clear();
+    cfg = T.clone(T.DEFAULTS);
+    post();
+    show(document.querySelector('.tab.on').dataset.id);
+    toast('رجع للافتراضي');
+  });
+
+  /* ---------------- بيانات القوائم والأعمال ---------------- */
+  fetch('data.json', { cache:'no-cache' }).then(function(r){ return r.json(); }).then(function(d){
+    DATA = d;
+    if(document.querySelector('.tab.on') && document.querySelector('.tab.on').dataset.id === 'menus') show('menus');
+  }).catch(function(){});
+
+  fit();
+})();
+</script>
+</body>
+</html>
