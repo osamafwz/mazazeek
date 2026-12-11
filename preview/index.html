@@ -115,6 +115,12 @@ button{font-family:inherit}
 .toast{position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));margin-inline:auto;width:max-content;max-width:86vw;background:var(--c7);color:var(--c1);font-size:12px;font-weight:700;padding:9px 16px;border-radius:999px;opacity:0;transform:translateY(8px);transition:.24s;pointer-events:none;z-index:50}
 .toast.on{opacity:1;transform:none}
 
+.logoBtn{background:none;border:0;padding:0;margin:0;display:flex;cursor:pointer;align-items:center}
+.iconbtn.top{height:28px;min-width:28px;border-color:var(--c5)}
+.hero{padding:20px 18px 16px;text-align:center;background:radial-gradient(120% 100% at 50% 0%,rgba(45,95,134,.30),rgba(3,33,58,0) 72%)}
+.hero .k{font-size:10px;font-weight:700;letter-spacing:.36em;color:var(--c6)}
+.hero .s{margin-top:9px;font-size:25px;font-weight:800;line-height:1.4;background:linear-gradient(180deg,#D7E2E1 15%,#7B979F 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .r{width:56px;height:2px;margin:13px auto 0;border-radius:2px;background:linear-gradient(90deg,rgba(45,95,134,0),var(--c5),rgba(45,95,134,0))}
 @media (min-width:760px){body{max-width:760px;margin-inline:auto;border-inline:1px solid var(--hair)}}
 </style>
 </head>
@@ -122,12 +128,17 @@ button{font-family:inherit}
 
 <div class="top">
   <div class="brand">
-    <img src="../assets/mazazeek-logo.png" alt="شعار مزازيك" width="30" height="30">
+    <button class="logoBtn" id="homeLogo" type="button" aria-label="الرئيسية — إغلاق المشغل">
+      <img src="../assets/mazazeek-logo.png" alt="شعار مزازيك" width="30" height="30">
+    </button>
     <div>
       <div class="nm">مزازيك</div>
       <div class="lt">MAZAZEEK</div>
     </div>
     <div class="sp"></div>
+    <button class="iconbtn top" id="shareTop" type="button" aria-label="شارك الموقع">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4H20v5.5"/><path d="M20 4 11.5 12.5"/><path d="M11.5 12.5C7 12.5 4 15.5 4 20"/></svg>
+    </button>
     <a class="yt" href="https://www.youtube.com/channel/UCef1qaerKQjRyOM_QL5J6lw" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> القناة
     </a>
@@ -143,11 +154,14 @@ button{font-family:inherit}
         <div class="ttl" id="nowTtl"></div>
       </div>
       <div class="acts">
+        <button class="iconbtn" id="homeBtn" type="button" aria-label="الرئيسية">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>
+        </button>
         <a class="dl" id="dlBtn" href="#" download target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg> تحميل MP3
         </a>
         <button class="iconbtn" id="shareBtn" type="button" aria-label="شارك الصفحة">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4H20v5.5"/><path d="M20 4 11.5 12.5"/><path d="M11.5 12.5C7 12.5 4 15.5 4 20"/></svg>
         </button>
       </div>
     </div>
@@ -155,6 +169,11 @@ button{font-family:inherit}
 </div>
 
 <main class="feed" id="feed">
+  <div class="hero">
+    <div class="k">مزازيك</div>
+    <div class="s" id="slogan"></div>
+    <div class="r"></div>
+  </div>
   <div class="feedhead">
     <img src="../assets/mazazeek-logo.png" alt="" width="26" height="26">
     <h1>أرشيف مزازيك</h1>
@@ -172,7 +191,7 @@ button{font-family:inherit}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> يوتيوب
       </a>
       <button type="button" id="shareBtn2">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg> شارك الصفحة
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4H20v5.5"/><path d="M20 4 11.5 12.5"/><path d="M11.5 12.5C7 12.5 4 15.5 4 20"/></svg> شارك الصفحة
       </button>
     </div>
     <div class="note">نسخة تجريبية — الصفحة الرسمية كما هي</div>
@@ -188,10 +207,13 @@ button{font-family:inherit}
   var queue=[], qi=-1, curId=null, dlShown=false, nextTimer=null, shownHint=false;
   var $=function(s){return document.querySelector(s)};
   var stage=$('#stage'), hintEl=$('#hint'), nowTtl=$('#nowTtl'), nowLbl=$('#nowLbl'),
-      dlBtn=$('#dlBtn'), cntEl=$('#cnt'), catsEl=$('#cats'), feed=$('#feed'), toastEl=$('#toast');
+      dlBtn=$('#dlBtn'), cntEl=$('#cnt'), catsEl=$('#cats'), feed=$('#feed'), toastEl=$('#toast'),
+      sloganEl=$('#slogan');
+  var siteUrl='https://osamafwz.github.io/mazazeek/preview/';
 
   fetch(DATA,{cache:'no-cache'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
     data=d; d.works.forEach(function(w){byId[w.id]=w}); render(); cntEl.textContent=d.works.length+' عمل';
+    if(d.site){ if(d.site.url) siteUrl=d.site.url; if(d.site.slogan) sloganEl.textContent=d.site.slogan; }
     setTimeout(loadApi,1200);
   }).catch(function(){ cntEl.textContent='تعذّر تحميل البيانات'; });
 
@@ -299,12 +321,25 @@ button{font-family:inherit}
 
   /* ---------- share ---------- */
   function share(){
-    var d={title:'مزازيك Mazazeek',text:'مزازيك — موسيقى عربية بروح جديدة',url:location.href.split('#')[0]};
+    var d={title:'مزازيك Mazazeek',text:'مزازيك — موسيقى عربية بروح جديدة',url:siteUrl};
     if(navigator.share){ navigator.share(d).catch(function(){}); }
     else if(navigator.clipboard){ navigator.clipboard.writeText(d.url).then(function(){toast('تم نسخ الرابط')}); }
   }
   $('#shareBtn').addEventListener('click',share);
   $('#shareBtn2').addEventListener('click',share);
+  $('#shareTop').addEventListener('click',share);
+
+  /* ---------- home ---------- */
+  function goHome(){
+    if(player&&typeof player.stopVideo==='function'){ try{ player.stopVideo(); }catch(e){} }
+    stage.classList.remove('on');
+    curId=null; queue=[]; qi=-1; clearTimeout(nextTimer);
+    hideDownload(); hideHint(true); markActive('');
+    nowTtl.textContent=''; nowLbl.textContent='مزازيك — الآن';
+    feed.scrollTo({top:0,behavior:'smooth'});
+  }
+  $('#homeLogo').addEventListener('click',goHome);
+  $('#homeBtn').addEventListener('click',goHome);
 
   var toastT;
   function toast(m){ toastEl.textContent=m; toastEl.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){toastEl.classList.remove('on')},2600); }
