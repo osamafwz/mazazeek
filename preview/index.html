@@ -166,7 +166,7 @@ button{font-family:inherit}
   .feed{overflow:visible;max-width:1240px;margin:0 auto;padding:0 22px}
   .hero{padding:36px 0 22px;background:none}
   /* while a song plays, give the fold to the player and the archive */
-  body:has(.stage:not([hidden])) .hero{display:none}
+  body:has(.stage.on) .hero{display:none}
   .hero .s{font-size:40px}
   .hero .k{font-size:11px;letter-spacing:.42em}
   .searchwrap{height:46px;margin:4px auto 0;max-width:680px}
