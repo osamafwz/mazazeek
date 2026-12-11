@@ -1,0 +1,118 @@
+{
+  "v": 1,
+  "savedAt": "2026-12-11T19:46:11.286Z",
+  "config": {
+    "text": {
+      "brandAr": "مزازيك",
+      "brandEn": "MAZAZEEK",
+      "shareTop": "شارك الصفحة",
+      "ytPill": "اشترك في القناة على يوتيوب",
+      "ytFoot": "يوتيوب",
+      "kickerAr": "مزازيك",
+      "kickerEn": "MAZAZEEK",
+      "kickerSub": "الصفحة الرسمية لقناة مزازيك على يوتيوب",
+      "title1": "موسيقى عربية",
+      "title2": "بروحٍ",
+      "title3": "جديدة",
+      "lead": "ألحان خالدة من سيد درويش وأم كلثوم وعمر خيرت، بتوزيعات سيمفونية وريمكسات عصرية. شاهدها هنا بمشغّل يوتيوب نفسه، وحمّل أي أغنية MP3 بجودة 192K.",
+      "metaVideos": "59",
+      "metaSubs": "3.99K",
+      "metaTop": "الضوء الشارد — 166K مشاهدة",
+      "play": "شاهد الفيديو المميز",
+      "browse": "تصفح قوائم التشغيل",
+      "searchPh": "دوّر على أغنية…",
+      "archive": "أرشيف مزازيك",
+      "countUnit": "عمل",
+      "playAll": "تشغيل الكل",
+      "download": "تحميل MP3",
+      "hint": "انتظر الهدية بعد نهاية الفيديو",
+      "nowPrefix": "مزازيك — ",
+      "nowIdle": "مزازيك — الآن",
+      "footName": "مزازيك",
+      "footEn": "MAZAZEEK",
+      "footTag": "موسيقى عربية بروح جديدة — توزيعات وريمكسات.",
+      "footNote": "إصدار تجريبي"
+    },
+    "colors": {
+      "bg": "#07070C",
+      "bg2": "#0B0B13",
+      "panel": "#12121D",
+      "panel2": "#181826",
+      "panel3": "#1F1F30",
+      "ink": "#F7F7F2",
+      "soft": "#C6C6D4",
+      "muted": "#8E8EA3",
+      "lime": "#D9F24F",
+      "limeDeep": "#AEC92B",
+      "limeInk": "#141603",
+      "violet": "#7C3AED",
+      "violet2": "#A855F7",
+      "violetDeep": "#4C1D95",
+      "line": "rgba(255,255,255,.10)",
+      "line2": "rgba(255,255,255,.20)"
+    },
+    "type": {
+      "family": "Cairo",
+      "size": {
+        "kicker": 1,
+        "heroTitle": 1,
+        "heroLead": 1,
+        "heroMeta": 1,
+        "btn": 1,
+        "catTitle": 1,
+        "cardTitle": 1,
+        "feedTitle": 1,
+        "search": 1,
+        "playAll": 1,
+        "nowTitle": 1,
+        "footName": 1,
+        "footTag": 1,
+        "brandAr": 1,
+        "brandEn": 1,
+        "ytPill": 1
+      },
+      "weight": {},
+      "lh": {}
+    },
+    "logo": {
+      "headerShow": true,
+      "headerSize": 1,
+      "heroShow": true,
+      "heroSize": 1,
+      "footShow": true,
+      "footSize": 1,
+      "nowShow": true,
+      "feedShow": true
+    },
+    "layout": {
+      "order": [
+        "hero",
+        "search",
+        "head",
+        "cats",
+        "foot"
+      ],
+      "hidden": {},
+      "heroPad": 1,
+      "catGap": 1,
+      "cardW": 1,
+      "heroAlign": "start"
+    },
+    "buttons": {
+      "ytShow": true,
+      "shareShow": true,
+      "barOrder": [
+        "share",
+        "yt"
+      ],
+      "radius": 999,
+      "btnPad": 1
+    },
+    "menus": {
+      "order": [],
+      "labels": {},
+      "hidden": {}
+    },
+    "works": {}
+  }
+}
