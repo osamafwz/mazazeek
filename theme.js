@@ -92,7 +92,7 @@
       radius: 999,
       btnPad: 1
     },
-    menus: { order: [], labels: {}, hidden: {} },
+    menus: { order: [], labels: {}, hidden: {}, items: {} },
     works: {}
   };
 
@@ -172,6 +172,7 @@
   var styleEl = null;
   var bakedCfg = null;
   var active = null;
+  var lastItems = null;
 
   function css() {
     if (!styleEl) {
@@ -307,6 +308,13 @@
     /* 9) القوائم والأعمال */
     applyMenus(cfg);
     applyWorks(cfg);
+
+    /* 10) لو محتوى قائمة اتغيّر، خلّي الصفحة ترسم تاني */
+    var sig = JSON.stringify((cfg.menus && cfg.menus.items) || {});
+    if (lastItems !== null && sig !== lastItems && typeof window.mazRerender === 'function') {
+      setTimeout(function () { window.mazRerender(); }, 0);
+    }
+    lastItems = sig;
   }
 
   function applyMenus(cfg) {
@@ -489,8 +497,21 @@
   };
   window.MazStore = MazStore;
 
+  function curCfg(){ return active || load(); }
+
   window.MazTheme = {
     KEY: KEY,
+    /* محتوى القوائم: لو المستخدم عدّل قائمة، بقت ids صريحة */
+    listItems: function (catId) {
+      var it = get(curCfg(), 'menus.items.' + catId);
+      return (it && it.length) ? it.slice() : null;
+    },
+    /* فيديو مضاف من اللوحة (مش موجود في data.json) */
+    work: function (id) {
+      var w = get(curCfg(), 'works.' + id);
+      if (!w) return null;
+      return { id: id, title: w.title || '', duration: w.duration || '', mp3: w.mp3 || null, tags: w.tags || [] };
+    },
     DEFAULTS: DEFAULTS,
     ROLES: ROLES,
     COLORS: COLORS,
