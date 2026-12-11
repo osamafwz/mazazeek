@@ -508,9 +508,8 @@
     },
     /* فيديو مضاف من اللوحة (مش موجود في data.json) */
     work: function (id) {
-      var w = get(curCfg(), 'works.' + id);
-      if (!w) return null;
-      return { id: id, title: w.title || '', duration: w.duration || '', mp3: w.mp3 || null, tags: w.tags || [] };
+      var w = get(curCfg(), 'works.' + id) || {};
+      return { id: id, title: w.title || id, duration: w.duration || '', mp3: w.mp3 || null, tags: w.tags || [] };
     },
     DEFAULTS: DEFAULTS,
     ROLES: ROLES,
