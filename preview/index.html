@@ -281,6 +281,8 @@ img{display:block}
         onStateChange:function(e){ if(e.data===0) checkEnd(); }
       }
     });
+    window.mzPlayer=player;      /* hook for the control panel / debugging */
+    window.mzSongs=function(){ return songs; };
   }
 
   /* ---------- selection ---------- */
