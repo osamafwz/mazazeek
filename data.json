@@ -10,6 +10,24 @@
    "note": "أعلى 10 حسب مشاهدات يوتيوب — لقطة 11 ديسمبر 2026"
   },
   {
+   "id": "latest",
+   "name": "أحدث أعمال القناة",
+   "rule": "ids",
+   "ids": [
+    "UiMlXNmbKfo",
+    "76_7qyEnacE",
+    "uim4sswCwDA",
+    "9FjL9qq0eoQ",
+    "TyS3C4y-cIk",
+    "Qvp1fthqe5Y",
+    "DxmDEVn9_ug",
+    "wjMctAL7FcI",
+    "uj3Us2KJRis",
+    "NZxO8fPevLs"
+   ],
+   "note": "أحدث 10 فيديوهات على القناة — تواريخ النشر من يوتيوب، 12 ديسمبر 2026"
+  },
+  {
    "id": "sharqiyat",
    "name": "شرقيات",
    "rule": "tag",
