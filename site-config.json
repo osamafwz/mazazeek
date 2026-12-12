@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "savedAt": "2026-12-12T09:16:00Z",
+  "savedAt": "2026-12-12T09:26:00Z",
   "config": {
     "text": {
       "brandAr": "مزازيك",
@@ -125,7 +125,9 @@
         "albums",
         "all"
       ],
-      "labels": {},
+      "labels": {
+        "series": "المسلسلات"
+      },
       "hidden": {},
       "items": {
         "best": [
@@ -139,6 +141,19 @@
           "xaNmmpRtjgA",
           "AWVCntp4HvM",
           "Czd5_tnlrcE"
+        ],
+        "series": [
+          "9sNtF5BsM_8",
+          "_7rEnOObjRg",
+          "EfPuieNjKY8",
+          "Ul27CLYgGgQ",
+          "Gy9V1BYy0g4",
+          "5-utj_8Q5cg",
+          "uQ1w2j3AL6w",
+          "ubw3XVuk8ZU",
+          "qMANnNScFy8",
+          "LHUSohkMvPE",
+          "q_Es6u316sY"
         ]
       }
     },
