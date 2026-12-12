@@ -10,6 +10,7 @@
   var KEY = 'maz.theme.v1';
   var BAKED = 'site-config.json';
   var bakedAt = 0;
+  var bakedPromise = null;
 
   /* وقت أي نسخة كرقم — أي حاجة مش تاريخ بتبقى صفر (أقدم حاجة) */
   function stamp(v) { var t = Date.parse(v || ''); return isNaN(t) ? 0 : t; }
@@ -398,6 +399,21 @@
     try { localStorage.removeItem(KEY); } catch (e) {}
   }
 
+  function fetchBaked() {
+    if (!bakedPromise) {
+      bakedPromise = fetch(BAKED + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+        return r.ok ? r.json() : null;
+      }).then(function (j) {
+        if (j) {
+          bakedCfg = j.config || j;
+          bakedAt = stamp(j.savedAt) || stamp(bakedCfg.savedAt);
+        }
+        return bakedCfg;
+      }).catch(function () { return null; });
+    }
+    return bakedPromise;
+  }
+
   function init() {
     apply(load());
     window.addEventListener('message', function (e) {
@@ -407,14 +423,7 @@
       apply(merge(DEFAULTS, d.cfg));
     });
     /* ملف الإعدادات المخبوز (لو موجود) بيطبّق على كل الزوار — بنكسّر الكاش كل مرة */
-    fetch(BAKED + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) {
-      return r.ok ? r.json() : null;
-    }).then(function (j) {
-      if (!j) return;
-      bakedCfg = j.config || j;
-      bakedAt = stamp(j.savedAt) || stamp(bakedCfg.savedAt);
-      apply(load());
-    }).catch(function () {});
+    fetchBaked().then(function () { apply(load()); });
   }
 
   /* ======================================================================
@@ -521,6 +530,8 @@
 
   window.MazTheme = {
     KEY: KEY,
+    /* يجيب النسخة المخبوزة من السيرفر بدون ما يطبّقها على الصفحة (للّوحة) */
+    loadBaked: fetchBaked,
     /* حالة النسختين — للمعاينة وللتشخيص */
     state: function () {
       var loc = readLocal();
