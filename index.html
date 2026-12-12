@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="color-scheme" content="dark">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <meta name="theme-color" content="#0b0b13">
 <title>قناة مزازيك | الصفحة الرسمية</title>
 <meta name="description" content="مزازيك — أرشيف الأعمال: توزيعات وريمكسات عربية بروح جديدة.">
@@ -352,7 +354,7 @@ button{font-family:inherit}
 
 <div class="toast" id="toast"></div>
 
-<script src="theme.js"></script>
+<script src="theme.js?v=20261212b"></script>
 <script>
 if(window.MazTheme) MazTheme.init();
 (function(){
@@ -364,7 +366,7 @@ if(window.MazTheme) MazTheme.init();
       dlBtn=$('#dlBtn'), cntEl=$('#cnt'), catsEl=$('#cats'), feed=$('#feed'), toastEl=$('#toast');
   var siteUrl='https://osamafwz.github.io/mazazeek/';
 
-  fetch(DATA,{cache:'no-cache'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+  fetch(DATA+'?v='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
     data=d; d.works.forEach(function(w){byId[w.id]=w}); render(); cntEl.textContent=d.works.length+' '+(window.MazTheme?MazTheme.t('countUnit'):'عمل');
     if(d.site){ if(d.site.url) siteUrl=d.site.url; }
     if(window.MazTheme) MazTheme.refresh();
