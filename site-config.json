@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "savedAt": "2026-12-12T08:40:55.134Z",
+  "savedAt": "2026-12-12T08:41:45.306Z",
   "config": {
     "text": {
       "brandAr": "مزازيك",
@@ -103,8 +103,8 @@
       "ytShow": true,
       "shareShow": true,
       "barOrder": [
-        "share",
-        "yt"
+        "yt",
+        "share"
       ],
       "radius": 999,
       "btnPad": 1
