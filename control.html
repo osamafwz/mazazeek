@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <title>مزازيك — لوحة التحكم</title>
 <link rel="icon" type="image/png" href="assets/mazazeek-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -166,6 +168,7 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
   </div>
   <div class="sp"></div>
   <span class="savestate" id="saveState"></span>
+  <button class="btn" id="btnPullServer" type="button" title="بيمسح النسخة المحلية على الجهاز ده ويرجع للنسخة المنشورة على الموقع">↻ حدّث من الموقع</button>
   <button class="btn primary" id="btnSave" type="button">💾 حفظ على الموقع</button>
   <button class="btn" id="btnExport" type="button">⬇ تصدير نسخة</button>
   <button class="btn" id="btnImport" type="button">استيراد ملف</button>
@@ -197,7 +200,7 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
 
 <div class="toast" id="toast"></div>
 
-<script src="theme.js"></script>
+<script src="theme.js?v=20261212b"></script>
 <script>
 (function(){
   'use strict';
@@ -873,16 +876,27 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
     g3.body.appendChild(nb);
     frag.appendChild(g3.root);
 
+    function versionLine(){
+      var st = (T.state ? T.state() : null);
+      if(!st) return '';
+      function f(x){ if(!x) return '—'; try { return new Date(x).toLocaleString('ar-EG', {hour12:false}); } catch(e){ return x; } }
+      var s = 'نسخة الموقع المنشورة: <b>' + f(st.bakedSavedAt) + '</b><br>نسخة الجهاز ده: <b>' + f(st.localSavedAt) + '</b><br>';
+      s += st.usingLocal
+        ? 'اللي ظاهر دلوقتي: <b>نسخة الجهاز</b> (أحدث من المنشورة). اضغط «↻ حدّث من الموقع» فوق لو عايز ترجع للمنشورة.'
+        : 'اللي ظاهر دلوقتي: <b>نسخة الموقع المنشورة</b> ✓';
+      return '<br><br>' + s;
+    }
+
     function detail(){
       var d = document.getElementById('saveDetail');
       if(!d || !S) return;
-      if(S.mode() === 'local'){ d.innerHTML = 'الحفظ دلوقتي <b>محلي</b>: التعديلات بتتحفظ على الجهاز ده بس ومحدش تاني بيشوفها. اربط GitHub تحت عشان تتحفظ للموقع كله.'; return; }
+      if(S.mode() === 'local'){ d.innerHTML = 'الحفظ دلوقتي <b>محلي</b>: التعديلات بتتحفظ على الجهاز ده بس ومحدش تاني بيشوفها. اربط GitHub تحت عشان تتحفظ للموقع كله.' + versionLine(); return; }
       S.check().then(function(r){
         var last = S.last();
         var lines = [];
         lines.push('الوضع: <b>GitHub</b> — ' + (r.ok ? 'الصلاحيات تمام (كتابة على الريبو)' : 'فيه مشكلة: ' + r.why));
         if(last && last.sha) lines.push('آخر حفظ من الجهاز ده: كوميت <b>' + last.sha.slice(0,7) + '</b>');
-        d.innerHTML = lines.join('<br>');
+        d.innerHTML = lines.join('<br>') + versionLine();
       });
     }
     connect.addEventListener('click', function(){
@@ -958,6 +972,13 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
     fr.readAsText(f);
     this.value = '';
   });
+  /* حدّث من الموقع: يمسح نسخة الجهاز المحلية ويرجع للنسخة المنشورة */
+  $('#btnPullServer').addEventListener('click', function(){
+    T.clear();
+    toast('اتمسح النسخة المحلية — بيتم التحديث من الموقع…');
+    setTimeout(function(){ location.reload(); }, 500);
+  });
+
   $('#btnReset').addEventListener('click', function(){
     if(!confirm('ترجّع الموقع لشكله الأصلي وتلغي كل التعديلات؟')) return;
     T.clear();
