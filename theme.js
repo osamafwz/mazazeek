@@ -9,6 +9,10 @@
 
   var KEY = 'maz.theme.v1';
   var BAKED = 'site-config.json';
+  var bakedAt = 0;
+
+  /* وقت أي نسخة كرقم — أي حاجة مش تاريخ بتبقى صفر (أقدم حاجة) */
+  function stamp(v) { var t = Date.parse(v || ''); return isNaN(t) ? 0 : t; }
 
   var DEFAULTS = {
     text: {
@@ -148,6 +152,16 @@
 
   function readLocal() {
     try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
+  }
+
+  /* مين يحكم: النسخة المخبوزة على السيرفر ولا نسخة الجهاز؟
+     نسخة الجهاز بتحكم بس لو أحدث فعلاً (يعني حفظ من اللوحة لسه ماوصلش السيرفر).
+     نسخة قديمة على الجهاز (من غير تاريخ) مابتغلبش السيرفر أبداً. */
+  function localIsNewer(loc) {
+    if (!loc) return false;
+    if (!bakedCfg) return true;
+    var bt = bakedAt || stamp(bakedCfg.savedAt);
+    return stamp(loc.savedAt) > bt;
   }
 
   function get(obj, path) {
@@ -368,11 +382,16 @@
 
   /* ------------------------------ الواجهة ------------------------------ */
   function load() {
-    return merge(DEFAULTS, merge(bakedCfg || {}, readLocal() || {}));
+    var loc = readLocal();
+    var base = merge(DEFAULTS, bakedCfg || {});
+    return localIsNewer(loc) ? merge(base, loc) : base;
   }
 
   function save(cfg) {
-    try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+    try {
+      cfg.savedAt = new Date().toISOString();
+      localStorage.setItem(KEY, JSON.stringify(cfg));
+    } catch (e) {}
   }
 
   function clear() {
@@ -387,12 +406,13 @@
       if (!d || d.type !== 'maz-config' || !d.cfg) return;
       apply(merge(DEFAULTS, d.cfg));
     });
-    /* ملف الإعدادات المخبوز (لو موجود) بيطبّق على كل الزوار */
-    fetch(BAKED, { cache: 'no-cache' }).then(function (r) {
+    /* ملف الإعدادات المخبوز (لو موجود) بيطبّق على كل الزوار — بنكسّر الكاش كل مرة */
+    fetch(BAKED + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) {
       return r.ok ? r.json() : null;
     }).then(function (j) {
       if (!j) return;
       bakedCfg = j.config || j;
+      bakedAt = stamp(j.savedAt) || stamp(bakedCfg.savedAt);
       apply(load());
     }).catch(function () {});
   }
@@ -501,6 +521,15 @@
 
   window.MazTheme = {
     KEY: KEY,
+    /* حالة النسختين — للمعاينة وللتشخيص */
+    state: function () {
+      var loc = readLocal();
+      return {
+        localSavedAt: (loc && loc.savedAt) || null,
+        bakedSavedAt: bakedAt ? new Date(bakedAt).toISOString() : null,
+        usingLocal: localIsNewer(loc)
+      };
+    },
     /* محتوى القوائم: لو المستخدم عدّل قائمة، بقت ids صريحة */
     listItems: function (catId) {
       var it = get(curCfg(), 'menus.items.' + catId);
