@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "savedAt": "2026-12-12T09:26:00Z",
+  "savedAt": "2026-12-12T09:27:00Z",
   "config": {
     "text": {
       "brandAr": "مزازيك",
@@ -125,9 +125,7 @@
         "albums",
         "all"
       ],
-      "labels": {
-        "series": "المسلسلات"
-      },
+      "labels": {},
       "hidden": {},
       "items": {
         "best": [
