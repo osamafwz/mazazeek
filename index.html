@@ -357,6 +357,16 @@ button{font-family:inherit}
 <script src="theme.js?v=20261212b"></script>
 <script>
 if(window.MazTheme) MazTheme.init();
+/* لو نسخة قديمة من theme.js لسه متخزنة في كاش المتصفح، نعمل تحديث واحد بالقوة */
+(function(){
+  try{
+    if(window.MazTheme && window.MazTheme.state) return;
+    var k='maz.hard', last=+(sessionStorage.getItem(k)||0);
+    if(Date.now()-last < 120000) return;
+    sessionStorage.setItem(k, String(Date.now()));
+    location.replace(location.pathname+'?fresh='+Date.now());
+  }catch(e){}
+})();
 (function(){
   var DATA='data.json';
   var data=null, byId={}, player=null, apiReady=false, apiAsked=false, pendingId=null;
