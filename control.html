@@ -392,9 +392,9 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
     g2.body.appendChild(field('زرار تصفح القوائم', textInput('text.browse')));
     frag.appendChild(g2.root);
 
-    var g3 = group('المشغّل');
+    var g3 = group('الأرشيف والمشغّل');
     g3.body.appendChild(field('نص البحث', textInput('text.searchPh')));
-    g3.body.appendChild(field('العنوان', textInput('text.archive')));
+    g3.body.appendChild(field('عنوان الأرشيف', textInput('text.archive')));
     g3.body.appendChild(field('وحدة العدّ', textInput('text.countUnit')));
     g3.body.appendChild(field('زرار تشغيل الكل', textInput('text.playAll')));
     g3.body.appendChild(field('زرار التحميل', textInput('text.download')));
@@ -426,7 +426,7 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
     var labels = {
       kicker:'مزازيك + MAZAZEEK (الهيرو)', heroTitle:'عنوان الهيرو', heroLead:'وصف الهيرو',
       heroMeta:'سطر الأرقام', btn:'الأزرار', catTitle:'عناوين القوائم', cardTitle:'عناوين الأعمال',
-      feedTitle:'العنوان', search:'نص البحث', playAll:'تشغيل الكل', nowTitle:'شريط التشغيل',
+      feedTitle:'عنوان الأرشيف', search:'نص البحث', playAll:'تشغيل الكل', nowTitle:'شريط التشغيل',
       footName:'اسم الفوتر', footTag:'سطر الفوتر', brandAr:'اسم الهيدر (عربي)',
       brandEn:'اسم الهيدر (لاتيني)', ytPill:'زرار اليوتيوب'
     };
@@ -484,7 +484,7 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
 
     var g4 = group('أماكن تانية');
     g4.body.appendChild(field('لوجو شريط التشغيل', swInput('logo.nowShow')));
-    g4.body.appendChild(field('اللوجو', swInput('logo.feedShow')));
+    g4.body.appendChild(field('لوجو عنوان الأرشيف', swInput('logo.feedShow')));
     frag.appendChild(g4.root);
     return frag;
   }
@@ -498,7 +498,7 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
 
   function buildLayout(){
     var frag = document.createDocumentFragment();
-    var SECN = { hero:'الهيرو', search:'البحث', head:'العنوان', cats:'القوائم', foot:'الفوتر' };
+    var SECN = { hero:'الهيرو', search:'البحث', head:'عنوان الأرشيف', cats:'القوائم', foot:'الفوتر' };
     var g1 = group('ترتيب الأقسام', 'بترتيب الصفحة من فوق لتحت');
     var list = el('div','rowlist');
     function drawOrder(){
