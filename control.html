@@ -202,6 +202,16 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
 
 <script src="theme.js?v=20261212b"></script>
 <script>
+/* لو نسخة قديمة من theme.js لسه متخزنة في كاش المتصفح، نعمل تحديث واحد بالقوة */
+(function(){
+  try{
+    if(window.MazTheme && window.MazTheme.state) return;
+    var k='maz.hard', last=+(sessionStorage.getItem(k)||0);
+    if(Date.now()-last < 120000) return;
+    sessionStorage.setItem(k, String(Date.now()));
+    location.replace(location.pathname+'?fresh='+Date.now());
+  }catch(e){}
+})();
 (function(){
   'use strict';
   var T = window.MazTheme;
