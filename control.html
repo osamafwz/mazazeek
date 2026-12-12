@@ -220,6 +220,7 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
   var $ = function(s){ return document.querySelector(s); };
   var pv = $('#pv'), wrap = $('#frameWrap'), secWrap = $('#secWrap'), tabsEl = $('#tabs');
   var saveT = null;
+  var dirty = false;
 
   /* نعلّم إن الجهاز ده جهاز المالك، فالشريط بيديله رابط صغير للوحة */
   try { localStorage.setItem('maz.owner','1'); } catch(e){}
@@ -235,6 +236,7 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
     } catch (e) {}
   }
   function commit(rebuild){
+    dirty = true;
     clearTimeout(saveT);
     saveT = setTimeout(function(){ T.save(cfg); }, 160);
     post();
@@ -949,6 +951,18 @@ details.works summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:4p
     tabsEl.appendChild(b);
   });
   show('text');
+
+  /* الأساس هو النسخة المنشورة على الموقع — نسخة الجهاز بتحكم بس لو هي أحدث */
+  if (T.loadBaked) {
+    T.loadBaked().then(function () {
+      if (dirty) return;
+      cfg = T.load();
+      post();
+      var on = document.querySelector('.tab.on');
+      show(on ? on.dataset.id : 'text');
+      refreshState();
+    });
+  }
 
   $('#btnSave').addEventListener('click', function(){
     if(window.MazStore && window.MazStore.mode() === 'local'){ show('save'); toast('اربط GitHub الأول عشان الحفظ يوصل للموقع'); return; }
