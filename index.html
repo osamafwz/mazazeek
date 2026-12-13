@@ -558,7 +558,7 @@ if(window.MazTheme) MazTheme.init();
       width:'100%',height:'100%',
       videoId:pendingId||'',
       playerVars:{autoplay:1,controls:1,rel:0,playsinline:1,modestbranding:1,iv_load_policy:3,fs:1,origin:location.origin},
-      events:{ onReady:function(){ if(pendingId&&curId!==pendingId) player.loadVideoById(curId); }, onStateChange:function(e){ if(e.data===0) checkEnd(); } }
+      events:{ onReady:function(){ if(pendingId&&curId!==pendingId) player.loadVideoById(curId); }, onStateChange:function(e){ if(e.data===0) checkEnd(); },onError:function(){clearTimeout(nextTimer);nextInQueue();} }
     });
     window.mzPlayer=player;
     window.mzData=function(){ return data; };
@@ -569,10 +569,10 @@ if(window.MazTheme) MazTheme.init();
     if(!player||typeof player.getCurrentTime!=='function'||!curId) return;
     var d=player.getDuration(), t=player.getCurrentTime(), st=player.getPlayerState();
     if(!(d>0)) return;
-    if(!curHasMp3){ hideHint(true); return; }
+    
     var ended=(st===0)||(t>=d-1);
     if(ended){ hideHint(true); checkEnd(); return; }
-    if(t<60){ hideHint(true); return; }
+    if(!curHasMp3){ hideHint(true); return; }    if(t<60){ hideHint(true); return; }
     var phase=(t-60)%25;               /* 5s visible, 20s hidden */
     if(phase<5) showHint(); else hideHint();
   },500);
@@ -581,9 +581,9 @@ if(window.MazTheme) MazTheme.init();
   function hideHint(force){ if(!shownHint&&!force) return; shownHint=false; hintEl.classList.remove('on'); }
 
   function checkEnd(){
-    if(dlShown||!curId||!curHasMp3) return;
-    dlShown=true; dlBtn.classList.add('show'); toast('خلصت الأغنية — التحميل ظهر');
-    if(queue.length>qi+1){ nextTimer=setTimeout(function(){ nextInQueue(); },12000); }
+    if(dlShown||!curId) return;
+    dlShown=true; if(curHasMp3){ dlBtn.classList.add('show'); toast('خلصت الأغنية — التحميل ظهر'); }
+    if(queue.length>qi+1){ nextTimer=setTimeout(function(){ nextInQueue(); },curHasMp3?12000:1500); }
   }
   function hideDownload(){ dlShown=false; dlBtn.classList.remove('show'); if(curHasMp3) dlBtn.style.display=''; }
   dlBtn.addEventListener('click',function(){ clearTimeout(nextTimer); });
