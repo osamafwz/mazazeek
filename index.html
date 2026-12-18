@@ -320,7 +320,7 @@ button{font-family:inherit}
         <a class="btn lime" href="#" id="heroPlay" data-maz="play">شاهد الفيديو المميز</a>
         <a class="btn ghost-l" href="#" id="heroBrowse" data-maz="browse">تصفح قوائم التشغيل</a>
       </div>
-      <p class="hero-meta"><b data-maz="metaVideos">59</b> فيديو في المكتبة • <b data-maz="metaSubs">3.99K</b> مشترك في القناة • الأكثر مشاهدة: <b data-maz="metaTop">الضوء الشارد — 166K مشاهدة</b></p>
+      <p class="hero-meta"><b data-maz="metaVideos">60</b> فيديو في المكتبة • <b data-maz="metaSubs">3.99K</b> مشترك في القناة • الأكثر مشاهدة: <b data-maz="metaTop">الضوء الشارد — 166K مشاهدة</b></p>
     </div>
   </section>
   <div class="searchwrap">
@@ -420,7 +420,7 @@ if(window.MazTheme) MazTheme.init();
       list.forEach(function(w){
         var b=document.createElement('button'); b.type='button'; b.className='card'; b.dataset.id=w.id;
         b.setAttribute('aria-label','تشغيل: '+w.title);
-        b.innerHTML='<span class="cthumb"><img loading="lazy" decoding="async" width="150" height="84" alt="" src="https://i.ytimg.com/vi/'+w.id+'/mqdefault.jpg">'+
+        b.innerHTML='<span class="cthumb"><img loading="lazy" decoding="async" width="150" height="84" alt="" src="'+(w.thumb||('https://i.ytimg.com/vi/'+w.id+'/mqdefault.jpg'))+'">'+
           '<span class="cnum">'+String(indexOf(w.id)+1).padStart(2,'0')+'</span>'+
           (w.duration?'<span class="cdur">'+w.duration+'</span>':'')+'</span><span class="ctitle"></span>';
         b.querySelector('.ctitle').textContent=w.title;

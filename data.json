@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11",
+ "updated": "2026-12-18",
  "channel": "https://www.youtube.com/channel/UCef1qaerKQjRyOM_QL5J6lw",
  "categories": [
   {
@@ -14,6 +14,7 @@
    "name": "أحدث أعمال القناة",
    "rule": "ids",
    "ids": [
+    "Iq7XNrez-WE",
     "UiMlXNmbKfo",
     "76_7qyEnacE",
     "uim4sswCwDA",
@@ -22,8 +23,7 @@
     "Qvp1fthqe5Y",
     "DxmDEVn9_ug",
     "wjMctAL7FcI",
-    "uj3Us2KJRis",
-    "NZxO8fPevLs"
+    "uj3Us2KJRis"
    ],
    "note": "أحدث 10 فيديوهات على القناة — تواريخ النشر من يوتيوب، 12 ديسمبر 2026"
   },
@@ -106,6 +106,19 @@
   }
  ],
  "works": [
+  {
+   "id": "Iq7XNrez-WE",
+   "title": "أنت عمري | أم كلثوم | ريمكس تسعينات بالـAI",
+   "views": 2,
+   "duration": "3:18",
+   "seconds": 198,
+   "mp3": null,
+   "tags": [
+    "كلثوميات",
+    "شرقي متغربن"
+   ],
+   "thumb": "thumbs/Iq7XNrez-WE.jpg"
+  },
   {
    "id": "UiMlXNmbKfo",
    "title": "زوروني كل سنة مرة | سيد درويش | ريمكس | Deep House",
