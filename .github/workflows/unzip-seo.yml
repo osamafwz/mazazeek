@@ -1,0 +1,25 @@
+name: Unzip SEO pages
+on:
+  push:
+    paths:
+      - "mazazeek-seo-pages.zip"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract SEO pages to repo root
+        run: |
+          set -e
+          unzip -o mazazeek-seo-pages.zip
+          if [ -d seo-pages ]; then cp -a seo-pages/. .; rm -rf seo-pages; fi
+          rm -f mazazeek-seo-pages.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Publish Mazazeek SEO pages"
+          git push
